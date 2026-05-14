@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Details - King Motors</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="details.css">
+    <link rel="icon" href="logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Navbar same as index -->
+    <div class="navbar">
+        <img src="mainimage.png" alt="picture" class="kmname">
+        <div class="searchbar">
+            <input type="text" placeholder="search">
+        </div>
+        <button class="hamburger" aria-label="Menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="profile">
+            <span class="material-icons-outlined">tune</span>
+            <p>Filter</p>
+        </div>
+        <div class="filter">
+            <span class="material-icons-outlined">person_outline</span>
+            <p>Account</p>
+        </div>
+    </div>
+
+    <!-- Details Section -->
+    <div class="details-wrapper">
+
+    <div class="details-left">
+
+        <!-- Main swipeable image -->
+        <div class="gallery-main" id="galleryMain">
+            <img src="" alt="vehicle" id="detail-image" class="detail-main-img">
+            <button class="gallery-arrow left"  onclick="changeImage(-1)">&#8249;</button>
+            <button class="gallery-arrow right" onclick="changeImage(1)">&#8250;</button>
+            <div class="gallery-counter" id="galleryCounter">1 / 1</div>
+        </div>
+
+        <!-- Thumbnail strip -->
+        <div class="gallery-thumbs" id="galleryThumbs"></div>
+
+    </div>
+
+        <!-- Right: Info -->
+        <div class="details-right">
+
+            <p class="dealer-name">King Motors Trichy</p>
+            <h1 class="detail-title" id="detail-name"></h1>
+
+            <div class="detail-row">
+                <span class="detail-label">Price</span>
+                <span class="detail-value" id="detail-price"></span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Type</span>
+                <span class="detail-value" id="detail-type"></span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Model</span>
+                <span class="detail-value" id="detail-model"></span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Year</span>
+                <span class="detail-value" id="detail-year"></span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Condition</span>
+                <span class="detail-value" id="detail-condition"></span>
+            </div>
+
+            <!-- Contact Button -->
+            <a class="contact-btn" id="detail-contact" href="#">
+                <span class="material-icons-outlined">call</span>
+                Contact Seller
+            </a>
+
+        </div>
+    </div>
+
+    <script>
+        const vehicleData = {
+            bike1: {
+                name:      'Indian Scout Bobber',
+                images:    ['bikeimage.jpeg', 'bikeimage.jpeg', 'bikeimage.jpeg'],
+                price:     '₹12,50,000',
+                type:      'Bike',
+                model:     'Scout Bobber 2023',
+                year:      '2023',
+                condition: 'New',
+                contact:   'tel:+919999999999'
+            },
+            bike2: {
+                name:      'Royal Enfield Classic 350',
+                images:    ['bikeimage.jpeg', 'bikeimage.jpeg'],
+                price:     '₹1,85,000',
+                type:      'Bike',
+                model:     'Classic 350 2022',
+                year:      '2022',
+                condition: 'Used',
+                contact:   'tel:+919999999999'
+            }
+        };
+
+        const params = new URLSearchParams(window.location.search);
+        const id     = params.get('id');
+        const data   = vehicleData[id];
+
+        let currentIndex = 0;
+
+        function loadImage(index) {
+            const img = document.getElementById('detail-image');
+            img.classList.add('fade');
+            setTimeout(() => {
+                img.src = data.images[index];
+                img.classList.remove('fade');
+            }, 150);
+
+            // update counter
+            document.getElementById('galleryCounter').textContent =
+                (index + 1) + ' / ' + data.images.length;
+
+            // update active thumb
+            document.querySelectorAll('.thumb').forEach((t, i) => {
+                t.classList.toggle('active', i === index);
+            });
+
+            currentIndex = index;
+        }
+
+        function changeImage(direction) {
+            let next = currentIndex + direction;
+            if (next < 0) next = data.images.length - 1;
+            if (next >= data.images.length) next = 0;
+            loadImage(next);
+        }
+
+        if (data) {
+            // fill details
+            document.getElementById('detail-name').textContent      = data.name;
+            document.getElementById('detail-price').textContent     = data.price;
+            document.getElementById('detail-type').textContent      = data.type;
+            document.getElementById('detail-model').textContent     = data.model;
+            document.getElementById('detail-year').textContent      = data.year;
+            document.getElementById('detail-condition').textContent = data.condition;
+            document.getElementById('detail-contact').href          = data.contact;
+
+            // build thumbnails
+            const thumbsContainer = document.getElementById('galleryThumbs');
+            data.images.forEach((src, i) => {
+                const thumb = document.createElement('img');
+                thumb.src = src;
+                thumb.classList.add('thumb');
+                thumb.onclick = () => loadImage(i);
+                thumbsContainer.appendChild(thumb);
+            });
+
+            // load first image
+            loadImage(0);
+
+            // swipe support
+            let startX = 0;
+            const gallery = document.getElementById('galleryMain');
+
+            gallery.addEventListener('touchstart', e => {
+                startX = e.touches[0].clientX;
+            });
+
+            gallery.addEventListener('touchend', e => {
+                const diff = startX - e.changedTouches[0].clientX;
+                if (Math.abs(diff) > 50) {
+                    changeImage(diff > 0 ? 1 : -1);  // swipe left = next, right = prev
+                }
+            });
+        }
+    </script>
+</body>
+</html>

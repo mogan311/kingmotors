@@ -1,0 +1,604 @@
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box; /* ← very important, you're missing this */
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    color: #333;
+    background-color: #fff;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+ul {
+    list-style: none;
+}
+
+.kmname{
+    width: clamp(80px, 12vw, 150px); /* scales with screen */
+    height: auto; /* maintains aspect ratio */
+    display: inline-block;
+}
+
+.navbar {
+    display: flex;
+    align-items: center;
+    gap: clamp(10px, 4vw, 40px);
+    padding: 10px 20px;
+    width: 100%;
+}
+
+.searchbar{
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 850px;
+    border: 0.5px solid #ccc;
+    border-radius: 10px;
+    padding: 10px 20px;
+    height: 45px;
+}
+
+.searchbar input {
+    border: none;
+    outline: none;
+    width: 100%;
+    font-family: 'Inter', sans-serif;
+    font-size: 18px;
+    background: transparent;
+    color: #333;
+}
+
+.hamburger {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 24px;
+    height: 18px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-left: auto; /* pushes it to the far right */
+}
+
+.hamburger span {
+    display: block;
+    height: 2px;
+    width: 100%;
+    background-color: #6f6c6c;
+    border-radius: 2px;
+    cursor: pointer;
+}
+
+.profile, .filter{
+    display: flex;   
+    flex-direction: column;
+    align-items: center;
+    color: #6f6c6c;
+    cursor: pointer;
+    flex-shrink: 0; 
+}
+
+.profile span, .filter span{
+    font-size: 30px;
+}
+
+.profile p, .filter p{
+    margin: 0;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+}
+
+/* Add this - wrapper for all cards */
+.carrywebcontainer {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* 4 columns on desktop */
+    gap: 20px;
+    padding: 20px;
+    width: 100%;
+}
+
+.carryweb {
+    width: 100%;            /* ← remove fixed width, let grid control it */
+    height: auto;
+    background-color: #058d5d;
+    border-radius: 20px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    overflow: hidden; 
+    cursor: pointer;
+    color: #fff;
+
+    display: flex;
+    flex-direction: column;
+
+    transition: 
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+
+
+}
+
+.carryweb:hover{
+    transform: translateY(-10px) scale(1.02);
+
+    box-shadow: 
+        0 10px 25px rgba(0,0,0,0.15);
+}
+
+.imagecontainer {
+    width: 100%;
+    padding: 10px;            /* ← breathing space from card edges */
+    box-sizing: border-box;
+
+    height: 200px;  /* fixed, not % */
+    flex-shrink: 0;
+}
+
+.imagecontainer img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;        /* fills container without stretching */
+    display: block;
+    border-radius: 10px;      /* ← radius directly on the img tag */
+    background-color: #f8efe1; /* ← matches card so transparent bg blends */
+}
+
+/* ---------- Delete button on card ---------- */
+.carryweb {
+    position: relative;
+}
+
+.delete-btn {
+    display: none;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(0,0,0,0.45);
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    transition: background 0.2s;
+}
+
+.delete-btn:hover {
+    background: rgba(200,0,0,0.7);
+}
+
+.delete-btn .material-icons-outlined {
+    color: #fff;
+    font-size: 20px;
+}
+
+body.admin-mode .delete-btn {
+    display: flex;
+}
+
+/* ---------- Floating add button ---------- */
+.add-fab {
+    display: none;
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 56px;
+    height: 56px;
+    background: #058d5d;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    z-index: 100;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.add-fab:hover {
+    background: #046b48;
+    transform: scale(1.08);
+}
+
+.add-fab .material-icons-outlined {
+    color: #fff;
+    font-size: 32px;
+}
+
+body.admin-mode .add-fab {
+    display: flex;
+}
+
+/* ---------- Add vehicle modal ---------- */
+.add-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+}
+
+.add-overlay.active {
+    display: flex;
+}
+
+.add-modal {
+    background: #fff;
+    border-radius: 20px;
+    padding: 28px;
+    width: 90%;
+    max-width: 520px;
+    max-height: 88vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative;
+    animation: popIn 0.25s ease;
+}
+
+@keyframes popIn {
+    from { transform: scale(0.88); opacity: 0; }
+    to   { transform: scale(1);    opacity: 1; }
+}
+
+.add-modal h2 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #333;
+    margin: 0;
+}
+
+.add-modal-close {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: #6f6c6c;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-field label {
+    font-size: 13px;
+    color: #6f6c6c;
+    font-weight: 600;
+}
+
+.form-field input,
+.form-field select {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 15px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border 0.2s;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+    border-color: #058d5d;
+}
+
+.price-wrap {
+    display: flex;
+    align-items: center;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border 0.2s;
+}
+
+.price-wrap:focus-within {
+    border-color: #058d5d;
+}
+
+.price-symbol {
+    padding: 11px 12px;
+    font-size: 15px;
+    color: #333;
+    background: #f5f5f5;
+    border-right: 1px solid #ddd;
+}
+
+.price-wrap input {
+    border: none;
+    border-radius: 0;
+    padding: 11px 14px;
+    flex: 1;
+}
+
+.price-wrap input:focus {
+    border: none;
+    outline: none;
+}
+
+.upload-area {
+    border: 2px dashed #ccc;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border 0.2s;
+}
+
+.upload-area:hover {
+    border-color: #058d5d;
+}
+
+.upload-area p {
+    font-size: 13px;
+    color: #6f6c6c;
+    margin: 6px 0 0;
+}
+
+.upload-area .material-icons-outlined {
+    font-size: 36px;
+    color: #058d5d;
+}
+
+#fileInput {
+    display: none;
+}
+
+.preview-strip {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.preview-strip img,
+.preview-strip video {
+    width: 70px;
+    height: 55px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 2px solid #058d5d;
+}
+
+.submit-btn {
+    background: #058d5d;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.2s;
+}
+
+.submit-btn:hover {
+    background: #046b48;
+}
+
+/* ── Sidebar (mobile only) ─────────────────────────────── */
+.sidebar {
+    position: fixed;
+    top: 0;
+    right: -60%;
+    width: 55%;
+    max-width: 280px;
+    height: 100vh;
+    background: #fff;
+    z-index: 1000;
+    box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+    padding: 30px 24px;
+    gap: 32px;
+    transition: right 0.3s ease;
+    box-sizing: border-box;
+}
+
+.sidebar.open {
+    right: 0;
+}
+
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 999;
+    display: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.sidebar-overlay.open {
+    display: block;
+    opacity: 1;
+}
+
+.sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    cursor: pointer;
+    padding: 8px 0;
+    border: 1.5px solid #058d5d;
+    border-radius: 10px;
+}
+
+.sidebar-item span.material-icons-outlined {
+    font-size: 22px;
+    color: #058d5d;
+    padding-left: 10px;
+}
+
+.sidebar-close {
+    align-self: flex-end;
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: #555;
+    padding: 0;
+    margin-bottom: -16px;
+}
+
+/* ---------- Card info block ---------- */
+.card-info {
+    padding: 10px 14px 0px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.card-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0;
+}
+
+
+.card-price {
+    font-size: 14px;
+    font-weight: 600;
+    color: #d4f5e5;
+    margin: 0;
+}
+
+.card-type {
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.65);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin: 0;
+}
+
+.card-brand {
+    margin-top: 6px;
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgb(210, 182, 29);
+    background: #e6f5ef;
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+}
+
+/* Only show sidebar elements on mobile */
+@media (min-width: 769px) {
+    .sidebar,
+    .sidebar-overlay,
+    .hamburger {
+        display: none !important;
+    }
+}
+
+/* Only show filter/account in navbar on desktop */
+@media (max-width: 768px) {
+    .navbar .profile,
+    .navbar .filter {
+        display: none !important;
+    }
+}
+
+
+
+@media (max-width: 768px){
+    .navbar {
+        padding: 10px 10px; /* reduce side padding on mobile */
+        gap: 10px;          /* tighten gap between logo and searchbar */
+    }
+
+    .kmname {
+        margin: 0;
+        flex-shrink: 0; /* prevent logo from shrinking */
+    }
+
+    .searchbar {
+        flex: 1;        /* let searchbar take remaining space */
+        min-width: 0;   /* prevent overflow */
+    }
+    
+    .hamburger {
+        display: flex;
+        width: 18px;    /* ← even smaller on mobile */
+        height: 13px;
+
+    }
+    .profile, .filter {
+        display: none;          /* ← hides account icon on mobile */
+    }
+
+    .carrywebcontainer {
+        grid-template-columns: repeat(2, 1fr); /* 2 columns on mobile */
+        gap: 12px;
+        padding: 10px;
+    }
+
+    .carryweb {
+        border-radius: 10px;
+        height: auto;
+    }
+    .imagecontainer {
+        height: 45%;  
+        padding: 5px;            /* ← breathing space from card edges */
+    }
+
+    .carryweb {
+        height: 280px;  /* was 300px */
+    }
+
+    .card-name {
+        font-size: 13px;
+    }
+
+    .card-price {
+        font-size: 12px;
+    }
+
+    .card-type {
+        font-size: 11px;
+    }
+
+    .card-brand {
+        font-size: 10px;
+        padding: 2px 8px;
+    }
+
+}
