@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>King Motors</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+</head>
+<body>
+
+    <div class="navbar">
+        <img src="mainimage.png" alt="picture" class="kmname">
+        <div class="searchbar">
+            <input type="text" placeholder="search">
+        </div>
+        <button class="hamburger" aria-label="Menu" onclick="openSidebar()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div class="profile">
+            <span class="material-icons-outlined">tune</span>
+            <p>Filter</p>
+        </div>
+        <div class="filter" onclick="window.location.href='login.html'">
+            <span class="material-icons-outlined">person_outline</span>
+            <p>Account</p>
+        </div>
+    </div>
+
+    <!-- Sidebar overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <button class="sidebar-close" onclick="closeSidebar()">✕</button>
+
+        <div class="sidebar-item" onclick="window.location.href='login.html'">
+            <span class="material-icons-outlined">person_outline</span>
+            Account
+        </div>
+
+        <div class="sidebar-item">
+            <span class="material-icons-outlined">tune</span>
+            Filter
+        </div>
+    </div>
+
+    <div class="carrywebcontainer" id="carrywebcontainer">
+
+    </div>
+
+    <!-- Floating Add Button -->
+    <button class="add-fab" onclick="openAddModal()" title="Add Vehicle">
+        <span class="material-icons-outlined">add</span>
+    </button>
+
+    <!-- Add Vehicle Modal -->
+    <div class="add-overlay" id="addOverlay" onclick="closeOnOverlay(event)">
+        <div class="add-modal">
+            <button class="add-modal-close" onclick="closeAddModal()">✕</button>
+            <h2>Add Vehicle</h2>
+
+            <div class="form-field">
+                <label>Images / Videos (up to 10)</label>
+                <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                    <span class="material-icons-outlined">cloud_upload</span>
+                    <p>Click to upload images or videos</p>
+                </div>
+                <input type="file" id="fileInput" multiple accept="image/*,video/*" onchange="previewFiles(event)">
+                <div class="preview-strip" id="previewStrip"></div>
+            </div>
+
+            <div class="form-field">
+                <label>Name</label>
+                <input type="text" id="f-name" placeholder="e.g. Indian Scout Bobber">
+            </div>
+
+            <div class="form-field">
+                <label>Price</label>
+                <div class="price-wrap">
+                    <span class="price-symbol">₹</span>
+                    <input type="number" id="f-price" placeholder="e.g. 1250000">
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label>Type</label>
+                <select id="f-type">
+                    <option value="">Select type</option>
+                    <option>Bike</option>
+                    <option>Electric Bike</option>
+                    <option>Scooter</option>
+                    <option>E-Scooter</option>
+                    <option>Car</option>
+                    <option>E-Car</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label>Model</label>
+                <input type="text" id="f-model" placeholder="e.g. Scout Bobber 2023">
+            </div>
+
+            <div class="form-field">
+                <label>Year</label>
+                <input type="number" id="f-year" placeholder="e.g. 2023">
+            </div>
+
+            <div class="form-field">
+                <label>Condition</label>
+                <input type="text" id="f-condition" placeholder="e.g. New / Used">
+            </div>
+
+            <div class="form-field">
+                <label>Contact Number</label>
+                <input type="tel" id="f-contact" placeholder="e.g. 9999999999">
+            </div>
+
+            <button class="submit-btn" onclick="submitVehicle()">Add Vehicle</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
