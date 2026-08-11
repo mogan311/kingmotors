@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Vehicle – King Motors</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * { padding: 0; margin: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Jost', sans-serif;
+            background: #f9f9f9;
+            min-height: 100vh;
+            padding: 40px 16px;
+        }
+
+        .admin-card {
+            max-width: 640px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 32px rgba(0,0,0,0.08);
+            border: 0.5px solid #eee;
+            padding: 36px 32px 40px;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #111;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 28px;
+        }
+
+        .field { margin-bottom: 18px; }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #555;
+            margin-bottom: 6px;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            height: 44px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 0 14px;
+            font-family: 'Jost', sans-serif;
+            font-size: 14px;
+            color: #111;
+            outline: none;
+            background: #fff;
+            transition: border-color 0.2s;
+        }
+
+        .field input:focus,
+        .field select:focus { border-color: #ffa406; }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .image-fields {
+            border: 1px dashed #ddd;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 18px;
+        }
+
+        .image-fields .field:last-child { margin-bottom: 0; }
+
+        .image-fields-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #888;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            height: 46px;
+            border: none;
+            border-radius: 8px;
+            background: #111;
+            color: #fff;
+            font-family: 'Jost', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 6px;
+        }
+
+        .submit-btn:hover { background: #ffa406; }
+        .submit-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+        .form-msg {
+            font-size: 13px;
+            margin-top: 14px;
+            text-align: center;
+            min-height: 18px;
+            line-height: 1.5;
+        }
+
+        .form-msg.error { color: #e74c3c; }
+        .form-msg.success { color: #2e9e5b; }
+
+        .admin-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .logout-link {
+            font-size: 13px;
+            color: #888;
+            text-decoration: underline;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: 'Jost', sans-serif;
+        }
+
+        .logout-link:hover { color: #e74c3c; }
+
+        .checking-msg {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Shown briefly while we verify the session -->
+    <div class="admin-card" id="checkingCard">
+        <p class="checking-msg">Checking your session...</p>
+    </div>
+
+    <!-- ─────────── ADD VEHICLE FORM (only shown once verified as admin) ─────────── -->
+    <div class="admin-card" id="formCard" style="display:none;">
+
+        <div class="admin-topbar">
+            <div>
+                <h1 style="margin-bottom:2px;">Add a Vehicle</h1>
+                <p class="subtitle" style="margin-bottom:0;">Inserts directly into the <code>vehicles</code> table.</p>
+            </div>
+            <button class="logout-link" onclick="handleAdminLogout()">Log out</button>
+        </div>
+
+        <form id="addVehicleForm" onsubmit="return handleAddVehicle(event)">
+
+            <div class="field">
+                <label for="v-name">Vehicle Name</label>
+                <input type="text" id="v-name" placeholder="e.g. Honda City ZX" required>
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="v-category">Category</label>
+                    <select id="v-category" required>
+                        <option value="" disabled selected>Select a category</option>
+                        <option value="Cars">Cars</option>
+                        <option value="Bikes">Bikes</option>
+                        <option value="Scooters">Scooters</option>
+                        <option value="E-Cars">E - Cars</option>
+                        <option value="E-Bikes">E - Bikes</option>
+                        <option value="E-Scooters">E - Scooters</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="v-price">Price</label>
+                    <input type="text" id="v-price" placeholder="e.g. ₹5,20,000" required>
+                </div>
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="v-year">Year</label>
+                    <input type="number" id="v-year" placeholder="e.g. 2022" required>
+                </div>
+                <div class="field">
+                    <label for="v-km">KM Driven</label>
+                    <input type="text" id="v-km" placeholder="e.g. 24,500 km" required>
+                </div>
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="v-ownership">Ownership</label>
+                    <select id="v-ownership" required>
+                        <option value="" disabled selected>Select ownership</option>
+                        <option value="1st Owner">1st Owner</option>
+                        <option value="2nd Owner">2nd Owner</option>
+                        <option value="3rd Owner">3rd Owner</option>
+                        <option value="3rd+ Owner">3rd+ Owner</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="v-mileage">Mileage / Fuel Efficiency</label>
+                    <input type="text" id="v-mileage" placeholder="e.g. 18.4 km/l" required>
+                </div>
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="v-abs">ABS Status</label>
+                    <select id="v-abs" required>
+                        <option value="Dual-Channel ABS">Dual-Channel ABS</option>
+                        <option value="Single-Channel ABS">Single-Channel ABS</option>
+                        <option value="ABS Present">ABS Present</option>
+                        <option value="Non-ABS">Non-ABS</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="v-bs">Emission Norm (BS Standard)</label>
+                    <input type="text" id="v-bs" placeholder="e.g. BS6 Phase 2, BS6, BS4" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="v-fuel">Fuel Type(s) — comma separated if more than one</label>
+                <input type="text" id="v-fuel" placeholder="e.g. Petrol, CNG" required>
+            </div>
+
+            <div class="image-fields">
+                <p class="image-fields-title">Vehicle Images (Upload Photo or Paste URL)</p>
+
+                <div class="field">
+                    <label for="v-file-1">Main Image File *</label>
+                    <input type="file" id="v-file-1" accept="image/*" style="padding: 8px 14px;">
+                    <span style="font-size:11px; color:#777; margin-top:3px; display:block;">Or paste image URL if hosted externally:</span>
+                    <input type="url" id="v-image" placeholder="https://..." style="margin-top:4px;">
+                </div>
+
+                <div class="field" style="margin-top:14px;">
+                    <label for="v-file-2">Image 2 (optional)</label>
+                    <input type="file" id="v-file-2" accept="image/*" style="padding: 8px 14px;">
+                    <input type="url" id="v-image2" placeholder="https://..." style="margin-top:4px;">
+                </div>
+
+                <div class="field" style="margin-top:14px;">
+                    <label for="v-file-3">Image 3 (optional)</label>
+                    <input type="file" id="v-file-3" accept="image/*" style="padding: 8px 14px;">
+                    <input type="url" id="v-image3" placeholder="https://..." style="margin-top:4px;">
+                </div>
+
+                <div class="field" style="margin-top:14px;">
+                    <label for="v-file-4">Image 4 (optional)</label>
+                    <input type="file" id="v-file-4" accept="image/*" style="padding: 8px 14px;">
+                    <input type="url" id="v-image4" placeholder="https://..." style="margin-top:4px;">
+                </div>
+
+                <div class="field" style="margin-top:14px;">
+                    <label for="v-file-5">Image 5 (optional)</label>
+                    <input type="file" id="v-file-5" accept="image/*" style="padding: 8px 14px;">
+                    <input type="url" id="v-image5" placeholder="https://..." style="margin-top:4px;">
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">Add Vehicle</button>
+            <p class="form-msg" id="formMsg"></p>
+        </form>
+    </div>
+
+    <!-- Shown if someone who isn't the admin lands here directly -->
+    <div class="admin-card" id="deniedCard" style="display:none;">
+        <h1>Access Denied</h1>
+        <p class="subtitle" style="margin-bottom:0;">You need to be logged in as the admin account to view this page.</p>
+        <button class="submit-btn" style="margin-top:20px;" onclick="window.location.href='login.html'">Go to Login</button>
+    </div>
+
+    <script>
+        const SUPABASE_URL = "https://pesqwpvwvfqxwfrzktfb.supabase.co";
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBlc3F3cHZ3dmZxeHdmcnprdGZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI2Mzk0OTQsImV4cCI6MjA5ODIxNTQ5NH0.OSSO6kiUNdMGrrq-dzVa_mNofkmkLe9NYmeztLB2euU";
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // Must match the ADMIN_EMAIL constant in login.html.
+        // (Client-side check only — real security is the RLS INSERT policy on
+        // the "vehicles" table, which must also check this exact email.)
+        const ADMIN_EMAIL = "moganjana711@gmail.com";
+
+        function setFormMsg(text, type) {
+            const el = document.getElementById('formMsg');
+            el.textContent = text;
+            el.className = 'form-msg' + (type ? ' ' + type : '');
+        }
+
+        function showChecking() {
+            document.getElementById('checkingCard').style.display = 'block';
+            document.getElementById('formCard').style.display = 'none';
+            document.getElementById('deniedCard').style.display = 'none';
+        }
+
+        function showForm() {
+            document.getElementById('checkingCard').style.display = 'none';
+            document.getElementById('formCard').style.display = 'block';
+            document.getElementById('deniedCard').style.display = 'none';
+        }
+
+        function showDenied() {
+            document.getElementById('checkingCard').style.display = 'none';
+            document.getElementById('formCard').style.display = 'none';
+            document.getElementById('deniedCard').style.display = 'block';
+        }
+
+        async function handleAdminLogout() {
+            await supabaseClient.auth.signOut();
+            window.location.href = 'login.html';
+        }
+
+        async function uploadFileIfNeeded(fileInputId, urlInputId) {
+            const fileInput = document.getElementById(fileInputId);
+            const urlInput = document.getElementById(urlInputId);
+            
+            if (fileInput && fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                const fileExt = file.name.split('.').pop();
+                const fileName = `${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
+                const filePath = `vehicles/${fileName}`;
+
+                const { data, error } = await supabaseClient.storage
+                    .from('vehicle-images')
+                    .upload(filePath, file, { cacheControl: '3600', upsert: true });
+
+                if (error) {
+                    console.warn('Storage upload warning (fallback to URL):', error.message);
+                    if (urlInput && urlInput.value.trim()) return urlInput.value.trim();
+                    throw new Error('Image upload failed: ' + error.message);
+                }
+
+                const { data: publicData } = supabaseClient.storage
+                    .from('vehicle-images')
+                    .getPublicUrl(filePath);
+
+                return publicData ? publicData.publicUrl : (urlInput.value.trim() || null);
+            }
+
+            return urlInput ? (urlInput.value.trim() || null) : null;
+        }
+
+        async function handleAddVehicle(event) {
+            event.preventDefault();
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.textContent = 'Uploading Images & Adding...';
+            setFormMsg('', '');
+
+            try {
+                const img1 = await uploadFileIfNeeded('v-file-1', 'v-image');
+                if (!img1) {
+                    setFormMsg('Please select a main image file or enter an image URL.', 'error');
+                    btn.disabled = false;
+                    btn.textContent = 'Add Vehicle';
+                    return false;
+                }
+
+                const img2 = await uploadFileIfNeeded('v-file-2', 'v-image2');
+                const img3 = await uploadFileIfNeeded('v-file-3', 'v-image3');
+                const img4 = await uploadFileIfNeeded('v-file-4', 'v-image4');
+                const img5 = await uploadFileIfNeeded('v-file-5', 'v-image5');
+
+                const payload = {
+                    name: document.getElementById('v-name').value.trim(),
+                    category: document.getElementById('v-category').value,
+                    price: document.getElementById('v-price').value.trim(),
+                    year: parseInt(document.getElementById('v-year').value, 10),
+                    km_driven: document.getElementById('v-km').value.trim(),
+                    ownership: document.getElementById('v-ownership').value,
+                    mileage: document.getElementById('v-mileage').value.trim(),
+                    abs: document.getElementById('v-abs').value,
+                    bs_norm: document.getElementById('v-bs').value.trim() || 'BS6',
+                    fuel_type: document.getElementById('v-fuel').value.trim(),
+                    image: img1,
+                    image2: img2,
+                    image3: img3,
+                    image4: img4,
+                    image5: img5,
+                    date_added: new Date().toISOString()
+                };
+
+                const { error } = await supabaseClient.from('vehicles').insert([payload]);
+
+                btn.disabled = false;
+                btn.textContent = 'Add Vehicle';
+
+                if (error) {
+                    console.error(error);
+                    setFormMsg('Could not save: ' + error.message, 'error');
+                    return false;
+                }
+
+                setFormMsg('Vehicle added successfully!', 'success');
+                document.getElementById('addVehicleForm').reset();
+                return false;
+            } catch (err) {
+                console.error(err);
+                btn.disabled = false;
+                btn.textContent = 'Add Vehicle';
+                setFormMsg('Error: ' + err.message, 'error');
+                return false;
+            }
+        }
+
+        // ─── GATEKEEPER: runs on every load of this page ───
+        // Nobody sees the form unless they already have a valid Supabase
+        // session AND that session's email matches ADMIN_EMAIL. Anyone else
+        // (not logged in, or logged in as a regular customer) is bounced.
+        (async function checkAdminSession() {
+            showChecking();
+            const { data } = await supabaseClient.auth.getSession();
+
+            if (data && data.session && data.session.user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+                showForm();
+            } else {
+                showDenied();
+            }
+        })();
+    </script>
+
+</body>
+</html>

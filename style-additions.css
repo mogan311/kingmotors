@@ -1,0 +1,141 @@
+/* ═══════════════════════════════════════════════════
+   "UPGRADE YOUR TRAVEL" VIDEO SECTION
+   ═══════════════════════════════════════════════════ */
+
+.travel-section {
+    padding: 70px 60px 90px;
+    background: #fff;
+    font-family: 'Jost', sans-serif;
+    text-align: center;
+}
+
+.travel-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: #111;
+    letter-spacing: 0.3px;
+    margin-bottom: 32px;
+}
+
+.travel-video-wrap {
+    position: relative;
+    max-width: 1320px;
+    margin: 0 auto;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #000;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+}
+
+.travel-video {
+    width: 100%;
+    height: 640px;
+    object-fit: cover;
+    display: block;
+}
+
+.travel-play-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.5);
+    border: 2px solid rgba(255,255,255,0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.travel-play-btn:hover {
+    background: rgba(0,0,0,0.7);
+    transform: translate(-50%, -50%) scale(1.06);
+}
+
+/* Moved to bottom-right, matching the reference look */
+.travel-wishlist-badge {
+    position: absolute;
+    bottom: 22px;
+    right: 22px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 20, 40, 0.85);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    color: #fff;
+    padding: 9px 18px 9px 10px;
+    border-radius: 30px;
+    text-decoration: none;
+    font-family: 'Jost', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: background 0.2s;
+}
+
+.travel-wishlist-badge:hover {
+    background: rgba(15, 20, 40, 1);
+}
+
+.travel-wishlist-count {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ffa406;
+    color: #111;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* ─── MOBILE ─── */
+@media (max-width: 768px) {
+    .travel-section {
+        padding: 44px 16px 60px;
+    }
+
+    .travel-title {
+        font-size: 22px;
+        margin-bottom: 20px;
+    }
+
+    .travel-video-wrap {
+        border-radius: 12px;
+    }
+
+    .travel-video {
+        height: 340px;
+    }
+
+    .travel-play-btn {
+        width: 48px;
+        height: 48px;
+    }
+
+    .travel-play-btn svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .travel-wishlist-badge {
+        bottom: 14px;
+        right: 14px;
+        padding: 7px 14px 7px 8px;
+        font-size: 11px;
+        gap: 6px;
+    }
+
+    .travel-wishlist-count {
+        width: 18px;
+        height: 18px;
+        font-size: 10px;
+    }
+}

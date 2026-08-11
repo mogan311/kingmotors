@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us – King Motors</title>
+    <meta name="description" content="Learn about King Motors — Trichy's trusted used vehicle dealer since 2005. 20+ years of premium pre-owned vehicle sales in Tiruchirappalli, Tamil Nadu.">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="About Us – King Motors">
+    <meta property="og:description" content="King Motors has been Trichy's most trusted used vehicle dealer since 2005. Learn our story and the quality standards we uphold.">
+    <meta property="og:image" content="images/kmlogo.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="images/logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        /* ═══════════════════════════════════════════════════
+           ABOUT US — PAGE-SPECIFIC STYLES
+           (shares navbar / footer / fab / fonts / palette with style.css)
+           ═══════════════════════════════════════════════════ */
+
+        /* ─── ABOUT HERO ─── */
+        .about-hero {
+            position: relative;
+            width: 100%;
+            height: 70vh;
+            min-height: 460px;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            padding-bottom: 70px;
+        }
+
+        .about-hero-bg {
+            position: absolute;
+            inset: 0;
+            background-image: url('https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&q=80');
+            background-size: cover;
+            background-position: center;
+            z-index: 0;
+        }
+
+        .about-hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to top,
+                rgba(10, 14, 30, 0.9) 0%,
+                rgba(10, 14, 30, 0.55) 55%,
+                rgba(10, 14, 30, 0.25) 100%
+            );
+            z-index: 1;
+        }
+
+        .about-hero-content {
+            position: relative;
+            z-index: 2;
+            padding: 0 60px;
+            max-width: 780px;
+        }
+
+        .about-badge {
+            display: inline-block;
+            border: 1px solid rgba(255,255,255,0.4);
+            color: #fff;
+            font-family: 'Jost', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+
+        .about-hero-title {
+            font-family: 'Jost', sans-serif;
+            font-size: clamp(32px, 5vw, 54px);
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.15;
+            margin-bottom: 18px;
+        }
+
+        .about-hero-title .underline {
+            text-decoration: underline;
+            text-underline-offset: 6px;
+            text-decoration-color: #ffa406;
+        }
+
+        .about-hero-sub {
+            font-family: 'Jost', sans-serif;
+            font-size: 15px;
+            color: rgba(255,255,255,0.85);
+            line-height: 1.7;
+            max-width: 560px;
+        }
+
+        /* ─── MISSION SECTION (image + text, two columns) ─── */
+        .mission-section {
+            display: flex;
+            align-items: center;
+            gap: 60px;
+            padding: 90px 60px;
+            background: #fff;
+            font-family: 'Jost', sans-serif;
+        }
+
+        .mission-image-wrap {
+            flex: 0 0 52%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mission-content { flex: 1; }
+
+        .mission-eyebrow {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: #ffa406;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .mission-title {
+            font-size: 34px;
+            font-weight: 700;
+            color: #111;
+            margin-bottom: 22px;
+            line-height: 1.2;
+        }
+
+        .mission-text {
+            font-size: 15px;
+            color: #555;
+            line-height: 1.85;
+            max-width: 520px;
+        }
+
+        .mission-text + .mission-text { margin-top: 16px; }
+
+        /* ─── ODOMETER TRUST STRIP (signature element) ───
+           Styled like the digit reels on a car's actual odometer:
+           dark bezel, tabular numerals, thin dividers with a faint
+           orange glow — grounded in what this business actually sells. */
+        .odometer-section {
+            background: #0f1428;
+            padding: 70px 60px 80px;
+            font-family: 'Jost', sans-serif;
+        }
+
+        .odometer-heading {
+            text-align: center;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            opacity: 0.55;
+            margin-bottom: 34px;
+        }
+
+        .odometer-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            max-width: 1000px;
+            margin: 0 auto;
+            border: 1px solid rgba(255,164,6,0.25);
+            border-radius: 14px;
+            overflow: hidden;
+            background: linear-gradient(180deg, #14192f 0%, #0c1024 100%);
+        }
+
+        .odometer-cell {
+            padding: 34px 20px;
+            text-align: center;
+            border-right: 1px solid rgba(255,255,255,0.08);
+            position: relative;
+        }
+
+        .odometer-cell:last-child { border-right: none; }
+
+        .odometer-digits {
+            display: inline-flex;
+            gap: 4px;
+            margin-bottom: 12px;
+        }
+
+        .odometer-digit {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 34px;
+            height: 46px;
+            background: #000;
+            border: 1px solid rgba(255,164,6,0.35);
+            border-radius: 5px;
+            font-variant-numeric: tabular-nums;
+            font-size: 26px;
+            font-weight: 700;
+            color: #ffa406;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.6);
+        }
+
+        .odometer-suffix {
+            font-size: 26px;
+            font-weight: 700;
+            color: #ffa406;
+            align-self: center;
+        }
+
+        .odometer-label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.6);
+        }
+
+        /* ─── VALUES / WHY US SECTION ─── */
+        .values-section {
+            padding: 90px 60px;
+            background: #f9f9f9;
+            font-family: 'Jost', sans-serif;
+        }
+
+        .values-header {
+            text-align: center;
+            max-width: 620px;
+            margin: 0 auto 50px;
+        }
+
+        .values-eyebrow {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: #ffa406;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        .values-title {
+            font-size: 30px;
+            font-weight: 700;
+            color: #111;
+            margin-bottom: 14px;
+        }
+
+        .values-sub {
+            font-size: 14px;
+            color: #888;
+            line-height: 1.7;
+        }
+
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 26px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .value-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 32px 26px;
+            border: 0.5px solid #eee;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .value-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 28px rgba(0,0,0,0.09);
+        }
+
+        .value-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 10px;
+            background: rgba(255, 164, 6, 0.1);
+            border: 1px solid rgba(255, 164, 6, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
+
+        .value-card h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #111;
+            margin-bottom: 10px;
+        }
+
+        .value-card p {
+            font-size: 13.5px;
+            color: #888;
+            line-height: 1.7;
+        }
+
+        /* ─── MOBILE ─── */
+        @media (max-width: 768px) {
+            .about-hero { height: 56vh; min-height: 380px; padding-bottom: 40px; }
+            .about-hero-content { padding: 0 18px; }
+            .about-badge { font-size: 9px; padding: 4px 10px; margin-bottom: 14px; }
+            .about-hero-title { font-size: 24px; margin-bottom: 14px; }
+            .about-hero-sub { font-size: 13px; }
+
+            .mission-section { flex-direction: column; padding: 50px 18px; gap: 30px; }
+            .mission-image-wrap { flex: none; width: 100%; }
+            .mission-image-wrap img { height: 220px; }
+            .mission-title { font-size: 22px; }
+
+            .odometer-section { padding: 50px 18px 60px; }
+            .odometer-strip { grid-template-columns: 1fr 1fr; }
+            .odometer-cell { padding: 24px 14px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+            .odometer-cell:nth-child(2n) { border-right: none; }
+            .odometer-digit { min-width: 26px; height: 38px; font-size: 20px; }
+            .odometer-suffix { font-size: 20px; }
+
+            .values-section { padding: 50px 18px; }
+            .values-title { font-size: 22px; }
+            .values-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+
+        <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <a href="index.html" class="brand-name">KING MOTORS</a>
+
+        <ul class="nav-links">
+            <li>
+                <a href="list.html">Categories <span class="chevron">▾</span></a>
+                <div class="dropdown">
+                    <a href="list.html?category=Bikes">Bikes</a>
+                    <a href="list.html?category=E-Bikes">E - Bikes</a>
+                    <a href="list.html?category=Scooters">Scooters</a>
+                    <a href="list.html?category=E-Scooters">E - Scooters</a>
+                    <a href="list.html?category=Cars">Cars</a>
+                    <a href="list.html?category=E-Cars">E - Cars</a>
+                </div>
+            </li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+        </ul>
+
+        <div class="nav-search">
+            <span class="login-icon" onclick="window.location.href='login.html'">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                </svg>
+            </span>
+            <span class="search-icon" onclick="toggleSearch()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+            </span>
+            <div class="search-wrapper">
+                <input type="text" class="search-box" id="searchBox" placeholder="Search vehicles..." onkeydown="handleSearchKey(event, 'searchBox')">
+                <span class="search-clear" id="searchClear" onclick="clearSearch('searchBox', 'searchClear')">✕</span>
+            </div>
+        </div>
+
+    </nav>
+
+    <!-- Mobile search bar -->
+    <div class="mobile-search-bar" id="mobileSearchBar">
+        <div class="mobile-search-inner">
+            <input type="text" id="mobileSearchInput" placeholder="Search vehicles..." onkeydown="handleSearchKey(event, 'mobileSearchInput')">
+            <span class="mobile-search-clear" id="mobileSearchClear" onclick="clearSearch('mobileSearchInput', 'mobileSearchClear')">✕</span>
+        </div>
+    </div>
+
+    <!-- Mobile overlay -->
+    <div class="mobile-overlay" id="mobileOverlay" onclick="toggleMenu()"></div>
+
+    <!-- Mobile drawer -->
+    <div class="mobile-menu" id="mobileMenu">
+
+        <!-- Drawer Header -->
+        <div class="mobile-menu-header">
+            <a href="index.html" class="mobile-menu-brand">KING MOTORS</a>
+            <button class="mobile-close" onclick="toggleMenu()" aria-label="Close menu">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Drawer Body -->
+        <div class="mobile-menu-body">
+
+            <div class="mobile-nav-item" onclick="toggleMobileCategory()">
+                <span>Categories</span>
+                <span class="mobile-chevron" id="mobileCat">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+            </div>
+            <div class="mobile-dropdown" id="mobileCatDropdown">
+                <a href="list.html?category=Bikes">Bikes</a>
+                <a href="list.html?category=E-Bikes">E&#8209;Bikes</a>
+                <a href="list.html?category=Scooters">Scooters</a>
+                <a href="list.html?category=E-Scooters">E&#8209;Scooters</a>
+                <a href="list.html?category=Cars">Cars</a>
+                <a href="list.html?category=E-Cars">E&#8209;Cars</a>
+            </div>
+
+            <div class="mobile-nav-item"><a href="about.html">About Us</a></div>
+            <div class="mobile-nav-item"><a href="contact.html">Contact Us</a></div>
+            <div class="mobile-nav-item"><a href="list.html">All Vehicles</a></div>
+
+        </div>
+
+        <!-- Drawer Footer -->
+        <div class="mobile-menu-footer">
+            <div class="mobile-footer-brand">KING MOTORS</div>
+            <a href="login.html" class="mobile-login-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                </svg>
+                Login / Sign Up
+            </a>
+            <button class="mobile-logout-btn" id="mobileLogoutBtn" onclick="handleMobileLogout()" style="display:none;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                Log Out
+            </button>
+        </div>
+
+    </div>
+
+    <!-- ═══ ABOUT HERO ═══ -->
+    <section class="about-hero">
+        <div class="about-hero-bg"></div>
+        <div class="about-hero-overlay"></div>
+        <div class="about-hero-content reveal-on-scroll">
+            <span class="about-badge">OUR STORY</span>
+            <h1 class="about-hero-title">20 Years of Trust, <span class="underline">One Owner at a Time.</span></h1>
+            <p class="about-hero-sub">King Motors has spent two decades in Tiruchirappalli helping people find vehicles they can rely on — with honest condition reports and fair prices, every single time.</p>
+        </div>
+    </section>
+
+    <!-- ═══ MISSION ═══ -->
+    <section class="mission-section">
+        <div class="mission-image-wrap">
+            <img loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&q=80" alt="King Motors Quality Check" style="width: 100%; height: 440px; border-radius: 20px; object-fit: cover; box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12);">
+        </div>
+        <div class="mission-content reveal-on-scroll" style="transition-delay: 0.15s;">
+            <p class="mission-eyebrow">Our Mission</p>
+            <h2 class="mission-title">Every Vehicle Deserves an Honest Second Life.</h2>
+            <p class="mission-text">We started King Motors with one simple belief: buying a used vehicle shouldn't feel like a gamble. Every bike, scooter, and car that comes through our doors is inspected, priced fairly, and sold with the full story — no surprises after you drive away.</p>
+            <p class="mission-text">Two decades in, that hasn't changed. We're still a Trichy-based, family-run business, and we still treat every customer the way we'd want to be treated if we were the ones buying.</p>
+        </div>
+    </section>
+
+    <!-- ═══ TRUST STRIP (signature odometer element) ═══ -->
+    <section class="odometer-section">
+        <p class="odometer-heading">The King Motors Odometer</p>
+        <div class="odometer-strip">
+
+            <div class="odometer-cell reveal-on-scroll" style="transition-delay: 0.1s;">
+                <div class="odometer-digits">
+                    <span class="odometer-digit">2</span>
+                    <span class="odometer-digit">0</span>
+                    <span class="odometer-suffix">+</span>
+                </div>
+                <p class="odometer-label">Years in Business</p>
+            </div>
+
+            <div class="odometer-cell reveal-on-scroll" style="transition-delay: 0.2s;">
+                <div class="odometer-digits">
+                    <span class="odometer-digit">1</span>
+                    <span class="odometer-digit">2</span>
+                    <span class="odometer-digit">0</span>
+                    <span class="odometer-suffix">+</span>
+                </div>
+                <p class="odometer-label">Vehicles Rehomed</p>
+            </div>
+
+            <div class="odometer-cell reveal-on-scroll" style="transition-delay: 0.3s;">
+                <div class="odometer-digits">
+                    <span class="odometer-digit">2</span>
+                    <span class="odometer-digit">5</span>
+                    <span class="odometer-digit">0</span>
+                    <span class="odometer-suffix">pt</span>
+                </div>
+                <p class="odometer-label">Inspection Checklist</p>
+            </div>
+
+            <div class="odometer-cell reveal-on-scroll" style="transition-delay: 0.4s;">
+                <div class="odometer-digits">
+                    <span class="odometer-digit">4</span>
+                    <span class="odometer-digit">.</span>
+                    <span class="odometer-digit">8</span>
+                    <span class="odometer-suffix">★</span>
+                </div>
+                <p class="odometer-label">Average Rating</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ═══ VALUES ═══ -->
+    <section class="values-section">
+        <div class="values-header">
+            <p class="values-eyebrow">Why King Motors</p>
+            <h2 class="values-title">What We Promise Every Customer</h2>
+            <p class="values-sub">No pressure, no hidden fine print — just a straightforward way to buy or sell a vehicle you can trust.</p>
+        </div>
+        <div class="values-grid">
+
+            <div class="value-card reveal-on-scroll" style="transition-delay: 0.1s;">
+                <div class="value-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffa406" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                </div>
+                <h4>Complete Transparency</h4>
+                <p>Every listing shows the real ownership history, mileage, and condition — the same information we'd want if we were buying.</p>
+            </div>
+
+            <div class="value-card reveal-on-scroll" style="transition-delay: 0.2s;">
+                <div class="value-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffa406" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                </div>
+                <h4>A Local, Family Team</h4>
+                <p>We're based right here in Tennur, Tiruchirappalli — not a faceless platform. You'll speak with the same people every visit.</p>
+            </div>
+
+            <div class="value-card reveal-on-scroll" style="transition-delay: 0.3s;">
+                <div class="value-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffa406" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                </div>
+                <h4>Support After the Sale</h4>
+                <p>Our relationship doesn't end at the sale. Reach out anytime with questions about the vehicle you bought from us.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Floating Action Button (icon only — cycles through brand icons every few seconds) -->
+    <div class="fab-container" id="fabContainer">
+        <button class="fab-main" onclick="toggleFab()" aria-label="Menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-grid">
+
+            <div class="footer-brand">
+                <div class="footer-logo">King Motors</div>
+                <p class="footer-tagline">20 years of trustable marketplace for best automotive assets, precision in every detail.</p>
+                <div class="footer-socials">
+                    <a href="https://wa.me/919080846985" target="_blank" class="social-icon" aria-label="WhatsApp" rel="noopener noreferrer">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                        </svg>
+                    </a>
+                    <a href="https://www.instagram.com/_.micky._.mack.__" target="_blank" class="social-icon" aria-label="Instagram" rel="noopener noreferrer">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                            <circle cx="12" cy="12" r="4"/>
+                            <circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none"/>
+                        </svg>
+                    </a>
+                    <a href="https://maps.google.com/?q=King+Motors,+33,+17,+Pattabiraman+Salai,+Anna+Nagar,+Tennur,+Tiruchirappalli,+Tamil+Nadu+620017" target="_blank" class="social-icon" aria-label="Google Maps" rel="noopener noreferrer">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/>
+                            <circle cx="12" cy="10" r="3"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">CATEGORIES</h4>
+                <ul class="footer-links">
+                    <li><a href="list.html?category=Bikes">Bikes</a></li>
+                    <li><a href="list.html?category=E-Bikes">E - Bikes</a></li>
+                    <li><a href="list.html?category=Scooters">Scooters</a></li>
+                    <li><a href="list.html?category=E-Scooters">E - Scooters</a></li>
+                    <li><a href="list.html?category=Cars">Cars</a></li>
+                    <li><a href="list.html?category=E-Cars">E - Cars</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">COMPANY</h4>
+                <ul class="footer-links">
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">NEWSLETTER</h4>
+                <p class="footer-newsletter-text">Stay updated with our latest inventory and market insights.</p>
+                <form class="footer-form" onsubmit="sendMail(event)">
+                    <input type="email" id="footerEmail" placeholder="Your email address" required>
+                    <button type="submit">Send Mail</button>
+                </form>
+                <p class="footer-form-msg" id="footerMsg"></p>
+            </div>
+
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 King Motors. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>King Motors – Premium Used Vehicles in Trichy</title>
+    <meta name="description" content="King Motors — Trichy's trusted vehicle marketplace. Shop used bikes, scooters, cars & electric vehicles. 20+ years of trusted service in Tiruchirappalli, Tamil Nadu.">
+    <meta name="robots" content="index, follow">
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="King Motors – Premium Used Vehicles in Trichy">
+    <meta property="og:description" content="King Motors — Trichy's trusted vehicle marketplace. Shop used bikes, scooters, cars & electric vehicles. 20+ years of trusted service.">
+    <meta property="og:image" content="images/kmlogo.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="images/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Jost:wght@400;500;600;700&family=Bebas+Neue&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+    <nav class="navbar">
+
+        <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <a href="index.html" class="brand-name">KING MOTORS</a>
+
+        <ul class="nav-links">
+            <li>
+                <a href="list.html">Categories <span class="chevron">▾</span></a>
+                <div class="dropdown">
+                    <a href="list.html?category=Bikes">Bikes</a>
+                    <a href="list.html?category=E-Bikes">E - Bikes</a>
+                    <a href="list.html?category=Scooters">Scooters</a>
+                    <a href="list.html?category=E-Scooters">E - Scooters</a>
+                    <a href="list.html?category=Cars">Cars</a>
+                    <a href="list.html?category=E-Cars">E - Cars</a>
+                </div>
+            </li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+        </ul>
+
+        <div class="nav-search">
+            <span class="login-icon" onclick="window.location.href='login.html'">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+                </svg>
+            </span>
+            <span class="search-icon" onclick="toggleSearch()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+            </span>
+            <div class="search-wrapper">
+                <input type="text" class="search-box" id="searchBox" placeholder="Search vehicles..."
+                    onkeydown="handleSearchKey(event, 'searchBox')">
+                <span class="search-clear" id="searchClear" onclick="clearSearch('searchBox', 'searchClear')">✕</span>
+            </div>
+        </div>
+
+    </nav>
+
+    <!-- Mobile search bar -->
+    <div class="mobile-search-bar" id="mobileSearchBar">
+        <div class="mobile-search-inner">
+            <input type="text" id="mobileSearchInput" placeholder="Search vehicles..."
+                onkeydown="handleSearchKey(event, 'mobileSearchInput')">
+            <span class="mobile-search-close" onclick="toggleSearch()" aria-label="Close search">✕</span>
+        </div>
+    </div>
+
+    <!-- Mobile overlay -->
+    <div class="mobile-overlay" id="mobileOverlay" onclick="toggleMenu()"></div>
+
+    <!-- Mobile drawer -->
+    <div class="mobile-menu" id="mobileMenu">
+
+        <!-- Drawer Header -->
+        <div class="mobile-menu-header">
+            <a href="index.html" class="mobile-menu-brand">KING MOTORS</a>
+            <button class="mobile-close" onclick="toggleMenu()" aria-label="Close menu">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Drawer Body -->
+        <div class="mobile-menu-body">
+
+            <div class="mobile-nav-item" onclick="toggleMobileCategory()">
+                <span>Categories</span>
+                <span class="mobile-chevron" id="mobileCat">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+            </div>
+            <div class="mobile-dropdown" id="mobileCatDropdown">
+                <a href="list.html?category=Bikes">Bikes</a>
+                <a href="list.html?category=E-Bikes">E&#8209;Bikes</a>
+                <a href="list.html?category=Scooters">Scooters</a>
+                <a href="list.html?category=E-Scooters">E&#8209;Scooters</a>
+                <a href="list.html?category=Cars">Cars</a>
+                <a href="list.html?category=E-Cars">E&#8209;Cars</a>
+            </div>
+
+            <div class="mobile-nav-item"><a href="about.html">About Us</a></div>
+            <div class="mobile-nav-item"><a href="contact.html">Contact Us</a></div>
+            <div class="mobile-nav-item"><a href="list.html">All Vehicles</a></div>
+
+        </div>
+
+        <!-- Drawer Footer -->
+        <div class="mobile-menu-footer">
+            <div class="mobile-footer-brand">KING MOTORS</div>
+            <a href="login.html" class="mobile-login-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                </svg>
+                Login / Sign Up
+            </a>
+            <button class="mobile-logout-btn" id="mobileLogoutBtn" onclick="handleMobileLogout()" style="display:none;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                Log Out
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        function toggleMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const overlay = document.getElementById('mobileOverlay');
+            const hamburger = document.querySelector('.hamburger');
+            const isOpen = menu.classList.toggle('open');
+            overlay.classList.toggle('open', isOpen);
+            if (hamburger) hamburger.classList.toggle('open', isOpen);
+            document.body.style.overflow = isOpen ? 'hidden' : '';
+        }
+
+        function toggleMobileCategory() {
+            const dropdown = document.getElementById('mobileCatDropdown');
+            const chevron = document.getElementById('mobileCat');
+            dropdown.classList.toggle('open');
+            if (chevron) chevron.classList.toggle('rotated');
+        }
+
+        async function handleMobileLogout() {
+            if (typeof supabaseClient !== 'undefined') {
+                await supabaseClient.auth.signOut();
+            }
+            window.location.href = 'login.html';
+        }
+
+        // Show/hide login vs logout based on auth state
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof supabaseClient !== 'undefined') {
+                supabaseClient.auth.getUser().then(({ data }) => {
+                    const logoutBtn = document.getElementById('mobileLogoutBtn');
+                    const loginBtn = document.querySelector('.mobile-login-btn');
+                    if (data && data.user) {
+                        if (logoutBtn) logoutBtn.style.display = 'flex';
+                        if (loginBtn) loginBtn.style.display = 'none';
+                    }
+                });
+            }
+        });
+    </script>
+
+    <!-- ═══ ULTRA-LEVEL TOONHUB 3D DEPTH HERO CAROUSEL ═══ -->
+    <section class="toonhub-hero" id="toonhubHero">
+        <!-- WebGL Particles Background -->
+        <canvas id="heroParticlesCanvas" class="hero-particles-canvas"></canvas>
+
+        <!-- SVG Film Grain Overlay -->
+        <div class="grain-overlay">
+            <svg class="grain-svg">
+                <filter id="noiseFilter">
+                    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch" />
+                </filter>
+                <rect width="100%" height="100%" filter="url(#noiseFilter)" opacity="0.08" />
+            </svg>
+        </div>
+
+        <!-- Giant Ghost Text Background -->
+        <div class="ghost-text-wrap">
+            <span class="ghost-text" id="ghostText">HIMALAYAN 450</span>
+        </div>
+
+
+        <!-- 3D Depth Carousel Stage -->
+        <div class="toonhub-carousel" id="toonhubCarousel">
+            <!-- Item 0: Kamet White -->
+            <div class="carousel-item" data-index="0" data-name="Kamet White" data-bg="#1E242B"
+                data-ghost="HIMALAYAN 450" data-hp="40.02 HP" data-torque="40 Nm" data-cc="452 cc"
+                data-price="₹2,85,000">
+                <div class="item-img-wrapper">
+                    <img loading="lazy" decoding="async" src="" alt="image" draggable="false">
+                </div>
+            </div>
+            <!-- Item 1: Hanle Black -->
+            <div class="carousel-item" data-index="1" data-name="Hanle Black" data-bg="#121316" data-ghost="SHERPA 450"
+                data-hp="40.02 HP" data-torque="40 Nm" data-cc="452 cc" data-price="₹2,98,000">
+                <div class="item-img-wrapper">
+                    <img loading="lazy" decoding="async" src="" alt="image" draggable="false">
+                </div>
+            </div>
+            <!-- Item 2: Kaza Brown -->
+            <div class="carousel-item" data-index="2" data-name="Kaza Brown" data-bg="#2B201A"
+                data-ghost="ADVENTURE 450" data-hp="40.02 HP" data-torque="40 Nm" data-cc="452 cc"
+                data-price="₹2,90,000">
+                <div class="item-img-wrapper">
+                    <img loading="lazy" decoding="async" src="" alt="image" draggable="false">
+                </div>
+            </div>
+            <!-- Item 3: Slate Poppy Blue -->
+            <div class="carousel-item" data-index="3" data-name="Slate Blue" data-bg="#1A2733"
+                data-ghost="ROYAL ENFIELD" data-hp="40.02 HP" data-torque="40 Nm" data-cc="452 cc"
+                data-price="₹2,94,000">
+                <div class="item-img-wrapper">
+                    <img loading="lazy" decoding="async" src="" alt="image" draggable="false">
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Live Specs HUD -->
+        <div class="specs-hud">
+            <div class="hud-pill"><span class="hud-label">POWER</span><span class="hud-val" id="hudHp">40.02 HP</span>
+            </div>
+            <div class="hud-pill"><span class="hud-label">ENGINE</span><span class="hud-val" id="hudCc">452 cc</span>
+            </div>
+            <div class="hud-pill"><span class="hud-label">TORQUE</span><span class="hud-val" id="hudTorque">40 Nm</span>
+            </div>
+        </div>
+
+        <!-- Bottom-Left Title & Arrow Nav -->
+        <div class="toonhub-controls">
+            <p class="controls-title">HIMALAYAN 450 FIGURINE</p>
+            <p class="controls-desc">Built for all roads, built for no roads. The all-new Sherpa 450 liquid-cooled
+                engine brings raw adventure power, Ride-by-Wire, and USD Showa suspension.</p>
+            <div class="nav-buttons">
+                <button class="nav-btn prev-btn" id="prevBtn" aria-label="Previous Vehicle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25">
+                        <path d="M19 12H5M12 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <button class="nav-btn next-btn" id="nextBtn" aria-label="Next Vehicle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25">
+                        <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom-Right Action Link -->
+        <a href="list.html" class="discover-link">
+            <span>DISCOVER IT</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+        </a>
+    </section>
+
+
+
+    <!-- Featured Categories Section -->
+    <section class="categories-section">
+        <div class="categories-header">
+            <div>
+                <span class="cat-section-badge">EXPLORE MARKETPLACE</span>
+                <h2 class="categories-title">Featured Categories</h2>
+            </div>
+            <p class="categories-subtitle">Discover our handpicked collection of luxury automobiles, superbikes, and electric vehicles.</p>
+        </div>
+
+        <div class="categories-grid">
+
+            <div class="cat-card cat-large" onclick="window.location.href='list.html?category=Cars'" style="cursor:pointer;">
+                <img loading="lazy" decoding="async" src="images/defender.png" alt="Cars">
+                <div class="cat-overlay">
+                    <span class="cat-name">Cars</span>
+                    <span class="cat-action">
+                        Explore
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </span>
+                </div>
+            </div>
+
+            <div class="cat-card" onclick="window.location.href='list.html?category=Bikes'" style="cursor:pointer;">
+                <img loading="lazy" decoding="async" src="images/ktm.avif" alt="Bikes">
+                <div class="cat-overlay">
+                    <span class="cat-name">Bikes</span>
+                    <span class="cat-action">
+                        Explore
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </span>
+                </div>
+            </div>
+
+            <div class="cat-card" onclick="window.location.href='list.html?category=E-Cars'" style="cursor:pointer;">
+                <img loading="lazy" decoding="async" src="images/mg.jpeg" alt="Electric Cars">
+                <div class="cat-overlay">
+                    <span class="cat-name">Electric Cars</span>
+                    <span class="cat-action">
+                        Explore
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </span>
+                </div>
+            </div>
+
+            <div class="cat-card" onclick="window.location.href='list.html?category=Scooters'" style="cursor:pointer;">
+                <img loading="lazy" decoding="async" src="images/suzuki-accesses.jpeg" alt="Scooters">
+                <div class="cat-overlay">
+                    <span class="cat-name">Scooters</span>
+                    <span class="cat-action">
+                        Explore
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </span>
+                </div>
+            </div>
+
+            <div class="cat-card" onclick="window.location.href='list.html?category=E-Scooters'" style="cursor:pointer;">
+                <img loading="lazy" decoding="async" src="images/electric-scooter.avif" alt="Electric Scooters">
+                <div class="cat-overlay">
+                    <span class="cat-name">Electric Scooters</span>
+                    <span class="cat-action">
+                        Explore
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </span>
+                </div>
+            </div>
+            
+        </div>
+    </section>
+
+    <!-- Interactive Motion Showcase (Scroll to Drive) -->
+    <section class="showcase-scroll-section" id="scrollShowcaseSec">
+        <div class="scroll-sticky-wrapper">
+            <div class="scroll-showcase-split">
+                
+                <!-- Left Panel: Review Points with Rope, Badges, Connecting Lines & Rounded Boxes -->
+                <div class="scroll-showcase-left">
+                    <div class="showcase-scroll-header">
+                        <span class="showcase-scroll-title">Scroll to Drive</span>
+                    </div>
+
+                    <!-- Mobile Horizontal Rope Step Bar (Visible on Mobile Only) -->
+                    <div class="mobile-rope-step-bar">
+                        <div class="mobile-rope-line"></div>
+                        <div class="mobile-step-node active" data-step="0">01</div>
+                        <div class="mobile-step-node" data-step="1">02</div>
+                        <div class="mobile-step-node" data-step="2">03</div>
+                        <div class="mobile-step-node" data-step="3">04</div>
+                    </div>
+
+                    <div class="scroll-points-list" id="scrollPointsList">
+                        <!-- Point 01 -->
+                        <div class="review-point-card active" data-point="0">
+                            <div class="point-badge">01</div>
+                            <div class="point-connector-line"></div>
+                            <div class="point-box">
+                                <h3 class="point-title">Micro-Finish & Precision Tolerances</h3>
+                                <ul class="point-subpoints">
+                                    <li>0.02mm CNC Tolerance</li>
+                                    <li>High-Torque Anodized Bolts</li>
+                                    <li>Wire-Spoke Tension</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Point 02 -->
+                        <div class="review-point-card" data-point="1">
+                            <div class="point-badge">02</div>
+                            <div class="point-connector-line"></div>
+                            <div class="point-box">
+                                <h3 class="point-title">Suspension & Braking Geometry</h3>
+                                <ul class="point-subpoints">
+                                    <li>43mm SHOWA Inverted Forks</li>
+                                    <li>200mm Travel Clearance</li>
+                                    <li>Dual-Channel ABS</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Point 03 -->
+                        <div class="review-point-card" data-point="2">
+                            <div class="point-badge">03</div>
+                            <div class="point-connector-line"></div>
+                            <div class="point-box">
+                                <h3 class="point-title">High-Output Powertrain Unit</h3>
+                                <ul class="point-subpoints">
+                                    <li>452cc DOHC Liquid-Cooled Sherpa Engine</li>
+                                    <li>40 HP @ 8,000 RPM</li>
+                                    <li>Ride-By-Wire Throttle</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Point 04 -->
+                        <div class="review-point-card" data-point="3">
+                            <div class="point-badge">04</div>
+                            <div class="point-connector-line"></div>
+                            <div class="point-box">
+                                <h3 class="point-title">Master Dynamic Review & Chassis</h3>
+                                <ul class="point-subpoints">
+                                    <li>Twin-Spar Steel Trellis Frame</li>
+                                    <li>360° Aerodynamic Balance</li>
+                                    <li>All-Terrain Drive Certified</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panel: Compact 3D Canvas Showcase -->
+                <div class="scroll-showcase-right">
+                    <div class="scroll-canvas-container" id="scrollCanvasContainer">
+                        <canvas id="scrollCanvas" class="scroll-canvas"></canvas>
+                        <div class="scroll-indicator-overlay" id="scrollIndicator">
+                            <span class="scroll-mouse-icon">
+                                <span class="scroll-wheel"></span>
+                            </span>
+                            <span class="scroll-text">SCROLL TO ROTATE VEHICLE</span>
+                        </div>
+                        <!-- Loading overlay -->
+                        <div class="canvas-loader" id="canvasLoader">
+                            <div class="spinner"></div>
+                            <p>Caching 3D Frames (<span id="loadingPercent">0</span>%)</p>
+                        </div>
+                    </div>
+                    <div class="scroll-right-hint">
+                        <span class="hint-pulse"></span>
+                        <span class="hint-text">Scroll page to spin 360° vehicle frame view</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Trending Inventory Section -->
+    <section class="trending-section">
+        <div class="trending-header">
+            <div>
+                <h2 class="trending-title">Trending Inventory</h2>
+                <p class="trending-subtitle">Curated selection of high-performance vehicles available this week.</p>
+            </div>
+            <a href="list.html" class="view-all">View All →</a>
+        </div>
+        <div class="trending-grid" id="trendingGrid"></div>
+    </section>
+
+    <!-- Aura Standard Section -->
+    <section class="aura-section">
+        <div class="aura-image-wrap">
+            <!-- Stage Canvas -->
+            <div class="bike-stage-canvas" id="stageCanvas">
+                <div id="canvas3dContainer" class="canvas-3d-container"></div>
+                
+                <!-- Floating HUD Callout Pins (Desktop only - absolute overlay) -->
+                <div class="pins-wrapper-container pins-desktop" id="pinsWrapper">
+                    <div class="hud-pin pin-engine">
+                        <div class="pin-dot"></div>
+                        <div class="pin-line"></div>
+                        <div class="pin-card">
+                            <span class="pin-title">SHERPA 450 ENGINE</span>
+                            <span class="pin-desc">452cc DOHC Liquid Cooled | 40 HP @ 8000 RPM</span>
+                        </div>
+                    </div>
+
+                    <div class="hud-pin pin-frame">
+                        <div class="pin-dot"></div>
+                        <div class="pin-line"></div>
+                        <div class="pin-card">
+                            <span class="pin-title">STEEL TRELLIS FRAME</span>
+                            <span class="pin-desc">Twin-Spar Steel Frame engineered for harsh terrain</span>
+                        </div>
+                    </div>
+
+                    <div class="hud-pin pin-forks">
+                        <div class="pin-dot"></div>
+                        <div class="pin-line"></div>
+                        <div class="pin-card">
+                            <span class="pin-title">SHOWA USD FORKS</span>
+                            <span class="pin-desc">43mm Inverted Front Suspension | 200mm Travel</span>
+                        </div>
+                    </div>
+
+                    <div class="hud-pin pin-tank">
+                        <div class="pin-dot"></div>
+                        <div class="pin-line"></div>
+                        <div class="pin-card">
+                            <span class="pin-title">17L FUEL TANK</span>
+                            <span class="pin-desc">Touring range tank with ergonomic knee recesses</span>
+                        </div>
+                    </div>
+
+                    <div class="hud-pin pin-exhaust">
+                        <div class="pin-dot"></div>
+                        <div class="pin-line"></div>
+                        <div class="pin-card">
+                            <span class="pin-title">HIGH SWEEP EXHAUST</span>
+                            <span class="pin-desc">Water-wading high clearance stainless exhaust</span>
+                        </div>
+                    </div>
+
+                    <div class="hud-pin pin-wheels">
+                        <div class="pin-dot"></div>
+                        <div class="pin-line"></div>
+                        <div class="pin-card">
+                            <span class="pin-title">21" FRONT SPOKE WHEEL</span>
+                            <span class="pin-desc">Tubeless ready off-road wire-spoked wheels</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Specs Grid (MOBILE ONLY - 2 per row, 3 rows) -->
+            <div class="pins-mobile-grid">
+                <div class="mobile-pin-card" data-part="pin-engine">
+                    <span class="pin-title">SHERPA 450 ENGINE</span>
+                    <span class="pin-desc">452cc DOHC Liquid Cooled | 40 HP @ 8000 RPM</span>
+                </div>
+                <div class="mobile-pin-card" data-part="pin-forks">
+                    <span class="pin-title">SHOWA USD FORKS</span>
+                    <span class="pin-desc">43mm Inverted Front Suspension | 200mm Travel</span>
+                </div>
+                <div class="mobile-pin-card" data-part="pin-tank">
+                    <span class="pin-title">17L FUEL TANK</span>
+                    <span class="pin-desc">Touring range tank with ergonomic knee recesses</span>
+                </div>
+                <div class="mobile-pin-card" data-part="pin-frame">
+                    <span class="pin-title">STEEL TRELLIS FRAME</span>
+                    <span class="pin-desc">Twin-Spar Steel Frame engineered for harsh terrain</span>
+                </div>
+                <div class="mobile-pin-card" data-part="pin-exhaust">
+                    <span class="pin-title">HIGH SWEEP EXHAUST</span>
+                    <span class="pin-desc">Water-wading high clearance stainless exhaust</span>
+                </div>
+                <div class="mobile-pin-card" data-part="pin-wheels">
+                    <span class="pin-title">21" FRONT SPOKE WHEEL</span>
+                    <span class="pin-desc">Tubeless ready off-road wire-spoked wheels</span>
+                </div>
+            </div>
+
+            <!-- Exploded Slider Control -->
+            <div class="exploded-control-bar" style="margin: 16px auto 0; width: 100%; max-width: 100%;">
+                <span class="ctrl-label">ASSEMBLED</span>
+                <input type="range" id="explodeSlider" min="0" max="100" value="0" class="explode-range">
+                <span class="ctrl-label">EXPLODED 3D</span>
+            </div>
+
+            <!-- Paint Customizer Color Picker -->
+            <div class="customizer-paint-bar" style="margin-top: 18px; width: 100%; justify-content: center;">
+                <span class="customizer-label">3D PAINT COLOR:</span>
+                <div class="color-options">
+                    <button class="color-dot active" data-color="#dd4b3e" data-name="Retro Red" style="background-color: #dd4b3e;" title="Retro Red" aria-label="Retro Red Color Option"></button>
+                    <button class="color-dot" data-color="#121316" data-name="Hanle Black" style="background-color: #121316;" title="Hanle Black" aria-label="Hanle Black Color Option"></button>
+                    <button class="color-dot" data-color="#4a3b32" data-name="Kaza Brown" style="background-color: #4a3b32;" title="Kaza Brown" aria-label="Kaza Brown Color Option"></button>
+                    <button class="color-dot" data-color="#1A2733" data-name="Slate Poppy Blue" style="background-color: #1A2733;" title="Slate Poppy Blue" aria-label="Slate Poppy Blue Color Option"></button>
+                </div>
+                <span class="active-color-name" id="activeColorName">Retro Red</span>
+            </div>
+        </div>
+        <div class="aura-content">
+            <span class="aura-badge">PREMIUM AUTOMOTIVE EXPERIENCE</span>
+            <h2 class="aura-title">The Aura Standard of Excellence</h2>
+            <p class="aura-desc">We redefine the premium automotive experience with unmatched transparency and professional concierge support at every step.</p>
+            <div class="aura-points">
+
+                <div class="aura-point">
+                    <div class="aura-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffa406" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        </svg>
+                    </div>
+                    <div class="aura-point-text">
+                        <h4>Multi-Point Inspection</h4>
+                        <p>Every vehicle undergoes a rigorous 250-point technical and aesthetic evaluation.</p>
+                    </div>
+                </div>
+
+                <div class="aura-point">
+                    <div class="aura-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffa406" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                            <line x1="16" y1="13" x2="8" y2="13" />
+                            <line x1="16" y1="17" x2="8" y2="17" />
+                            <polyline points="10 9 9 9 8 9" />
+                        </svg>
+                    </div>
+                    <div class="aura-point-text">
+                        <h4>Verified History Reports</h4>
+                        <p>Full documentation including maintenance records, accident history, and ownership details.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="aura-point">
+                    <div class="aura-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffa406" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 16 14" />
+                        </svg>
+                    </div>
+                    <div class="aura-point-text">
+                        <h4>Certified Warranty Support</h4>
+                        <p>Every listed vehicle comes with verified warranty details and post-sale support assistance.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Buying Steps Section -->
+    <section class="steps-section">
+        <h2 class="steps-title">Buying Your Vehicle in 3 Simple Steps</h2>
+        <p class="steps-subtitle">Get an instant valuation and secure the best market price for your luxury vehicle.</p>
+        <div class="steps-grid">
+
+            <div class="step-item">
+                <div class="step-number">01</div>
+                <h4 class="step-name">Choose Your Vehicle</h4>
+                <p class="step-desc">We have a vast collection of vehicles — find the one that's perfect for you.</p>
+            </div>
+
+            <div class="step-item">
+                <div class="step-number">02</div>
+                <h4 class="step-name">Use Wishlist</h4>
+                <p class="step-desc">With so many great choices, save your favourites to your wishlist for easy
+                    comparison.</p>
+            </div>
+
+            <div class="step-item">
+                <div class="step-number">03</div>
+                <h4 class="step-name">Contact Us</h4>
+                <p class="step-desc">Once you've shortlisted your favourites, reach out to us and we'll take it from
+                    there.</p>
+            </div>
+
+        </div>
+        <a href="login.html" class="steps-btn">Use the Wishlist</a>
+    </section>
+
+    <!-- ═══ THE KING MOTORS EXPERIENCE — STATS SHOWCASE ═══ -->
+    <section class="travel-section" id="experienceSection">
+        <span class="travel-badge">TRUSTED SINCE 2005</span>
+        <h2 class="travel-title">The King Motors Experience</h2>
+        <p class="travel-subtitle">Two decades of trust. Thousands of happy riders. One destination for premium
+            vehicles.</p>
+
+        <div class="travel-stats-grid">
+            <div class="travel-stat-card">
+                <div class="travel-stat-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffa406" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-2-2.2-3.3C13 5.6 12 5 10.8 5H5.6c-.8 0-1.4.4-1.8 1L2 9v7c0 .6.4 1 1 1h2" />
+                        <circle cx="7" cy="17" r="2" />
+                        <circle cx="17" cy="17" r="2" />
+                        <path d="M14 17h-4" />
+                    </svg>
+                </div>
+                <span class="travel-stat-number" data-target="500">0</span>
+                <span class="travel-stat-suffix">+</span>
+                <span class="travel-stat-label">Vehicles Sold</span>
+            </div>
+
+            <div class="travel-stat-card">
+                <div class="travel-stat-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffa406" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                </div>
+                <span class="travel-stat-number" data-target="1000">0</span>
+                <span class="travel-stat-suffix">+</span>
+                <span class="travel-stat-label">Happy Clients</span>
+            </div>
+
+            <div class="travel-stat-card">
+                <div class="travel-stat-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffa406" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                </div>
+                <span class="travel-stat-number" data-target="20">0</span>
+                <span class="travel-stat-suffix">+</span>
+                <span class="travel-stat-label">Years of Trust</span>
+            </div>
+
+            <div class="travel-stat-card">
+                <div class="travel-stat-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffa406" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polygon
+                            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                    </svg>
+                </div>
+                <span class="travel-stat-number" data-target="50">0</span>
+                <span class="travel-stat-suffix">+</span>
+                <span class="travel-stat-label">Brands Available</span>
+            </div>
+        </div>
+
+        <div class="travel-cta-row">
+            <a href="list.html" class="travel-cta-btn travel-cta-primary">Browse Inventory</a>
+            <a href="contact.html" class="travel-cta-btn travel-cta-outline">Contact Us</a>
+        </div>
+    </section>
+
+    <!-- Floating Action Buttons -->
+    <div class="fab-container" id="fabContainer">
+        <button class="fab-main" onclick="toggleFab()" aria-label="Menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+        </button>
+        <a class="fab-item fab-insta" href="https://www.instagram.com/_.micky._.mack.__" target="_blank"
+            rel="noopener noreferrer" aria-label="Instagram">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none" />
+            </svg>
+        </a>
+        <a class="fab-item fab-whatsapp" href="https://wa.me/919080846985" target="_blank" rel="noopener noreferrer"
+            aria-label="WhatsApp">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7
+                    8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8
+                    8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5
+                    a8.48 8.48 0 0 1 8 8v.5z" />
+            </svg>
+        </a>
+        <a class="fab-item fab-wishlist" href="login.html" aria-label="Wishlist">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06
+                    a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78
+                    1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+            </svg>
+        </a>
+    </div>
+
+    <!-- Client Experiences Section -->
+    <section class="reviews-section">
+        <h2 class="reviews-title">Our Happy Customers</h2>
+
+        <div class="reviews-track-wrap">
+            <div class="reviews-track" id="reviewsTrack">
+
+                <div class="review-card">
+                    <div class="review-stars">★★★★★</div>
+                    <p class="review-text">Excellent service! Found my dream bike at a great price. The staff was very
+                        helpful and transparent throughout the process. Highly recommend King Motors to everyone.</p>
+                </div>
+
+                <div class="review-card">
+                    <div class="review-stars">★★★★★</div>
+                    <p class="review-text">Very trustworthy dealers. I bought a second-hand scooter and the condition
+                        was exactly as described. No hidden charges, smooth documentation. Will visit again!</p>
+                </div>
+
+                <div class="review-card">
+                    <div class="review-stars">★★★★★</div>
+                    <p class="review-text">Best used vehicle shop in Trichy. Got a well-maintained car at a fair price.
+                        The owner was very patient and answered all my questions. Great experience overall.</p>
+                </div>
+
+                <div class="review-card">
+                    <div class="review-stars">★★★★☆</div>
+                    <p class="review-text">Good collection of bikes and scooters. Staff explained everything clearly.
+                        The paperwork was handled quickly. Satisfied with my purchase and would recommend to friends.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="reviews-arrows">
+            <button class="arrow-btn" onclick="slideReview(-1)">‹</button>
+            <button class="arrow-btn" onclick="slideReview(1)">›</button>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-grid">
+
+            <div class="footer-brand">
+                <div class="footer-logo">King Motors</div>
+                <p class="footer-tagline">20 years of trustable marketplace for best automotive assets, precision in
+                    every detail.</p>
+                <div class="footer-socials">
+                    <a href="https://wa.me/919080846985" target="_blank" rel="noopener noreferrer" class="social-icon"
+                        aria-label="WhatsApp">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                        </svg>
+                    </a>
+                    <a href="https://www.instagram.com/_.micky._.mack.__" target="_blank" rel="noopener noreferrer"
+                        class="social-icon" aria-label="Instagram">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                            <circle cx="12" cy="12" r="4" />
+                            <circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none" />
+                        </svg>
+                    </a>
+                    <a href="https://maps.google.com/?q=King+Motors,+33,+17,+Pattabiraman+Salai,+Anna+Nagar,+Tennur,+Tiruchirappalli,+Tamil+Nadu+620017"
+                        target="_blank" rel="noopener noreferrer" class="social-icon" aria-label="Google Maps">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z" />
+                            <circle cx="12" cy="10" r="3" />
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">CATEGORIES</h4>
+                <ul class="footer-links">
+                    <li><a href="list.html?category=Bikes">Bikes</a></li>
+                    <li><a href="list.html?category=E-Bikes">E - Bikes</a></li>
+                    <li><a href="list.html?category=Scooters">Scooters</a></li>
+                    <li><a href="list.html?category=E-Scooters">E - Scooters</a></li>
+                    <li><a href="list.html?category=Cars">Cars</a></li>
+                    <li><a href="list.html?category=E-Cars">E - Cars</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">COMPANY</h4>
+                <ul class="footer-links">
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">NEWSLETTER</h4>
+                <p class="footer-newsletter-text">Stay updated with our latest inventory and market insights.</p>
+                <form class="footer-form" onsubmit="sendMail(event)">
+                    <input type="email" id="footerEmail" placeholder="Your email address" required>
+                    <button type="submit">Send Mail</button>
+                </form>
+                <p class="footer-form-msg" id="footerMsg"></p>
+            </div>
+
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 King Motors. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,5 @@
+image-zip/
+*.zip
+*.log
+.git
+.vscode

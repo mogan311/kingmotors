@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Details – King Motors</title>
+    <meta name="description" content="View full vehicle specifications, pricing, features, and schedule a VIP test drive at King Motors in Trichy.">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Vehicle Details – King Motors">
+    <meta property="og:description" content="Explore complete details and pricing for this vehicle at King Motors, Tiruchirappalli.">
+    <meta property="og:image" content="images/kmlogo.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="vehicle-detail.css">
+    <link rel="icon" href="images/logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+    <nav class="navbar">
+
+        <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <a href="index.html" class="brand-name">KING MOTORS</a>
+
+        <ul class="nav-links">
+            <li>
+                <a href="list.html">Categories <span class="chevron">▾</span></a>
+                <div class="dropdown">
+                    <a href="list.html?category=Bikes">Bikes</a>
+                    <a href="list.html?category=E-Bikes">E - Bikes</a>
+                    <a href="list.html?category=Scooters">Scooters</a>
+                    <a href="list.html?category=E-Scooters">E - Scooters</a>
+                    <a href="list.html?category=Cars">Cars</a>
+                    <a href="list.html?category=E-Cars">E - Cars</a>
+                </div>
+            </li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+        </ul>
+
+        <div class="nav-search">
+            <span class="login-icon" onclick="window.location.href='login.html'">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                </svg>
+            </span>
+            <span class="search-icon" onclick="toggleSearch()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+            </span>
+            <div class="search-wrapper">
+                <input type="text" class="search-box" id="searchBox" placeholder="Search vehicles..." onkeydown="handleSearchKey(event, 'searchBox')">
+                <span class="search-clear" id="searchClear" onclick="clearSearch('searchBox', 'searchClear')">✕</span>
+            </div>
+        </div>
+
+    </nav>
+
+    <!-- Mobile search bar -->
+    <div class="mobile-search-bar" id="mobileSearchBar">
+        <div class="mobile-search-inner">
+            <input type="text" id="mobileSearchInput" placeholder="Search vehicles..." onkeydown="handleSearchKey(event, 'mobileSearchInput')">
+            <span class="mobile-search-clear" id="mobileSearchClear" onclick="clearSearch('mobileSearchInput', 'mobileSearchClear')">✕</span>
+        </div>
+    </div>
+
+    <!-- Mobile overlay -->
+    <div class="mobile-overlay" id="mobileOverlay" onclick="toggleMenu()"></div>
+
+    <!-- Mobile drawer -->
+    <div class="mobile-menu" id="mobileMenu">
+
+        <!-- Drawer Header -->
+        <div class="mobile-menu-header">
+            <a href="index.html" class="mobile-menu-brand">KING MOTORS</a>
+            <button class="mobile-close" onclick="toggleMenu()" aria-label="Close menu">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Drawer Body -->
+        <div class="mobile-menu-body">
+
+            <div class="mobile-nav-item" onclick="toggleMobileCategory()">
+                <span>Categories</span>
+                <span class="mobile-chevron" id="mobileCat">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+            </div>
+            <div class="mobile-dropdown" id="mobileCatDropdown">
+                <a href="list.html?category=Bikes">Bikes</a>
+                <a href="list.html?category=E-Bikes">E&#8209;Bikes</a>
+                <a href="list.html?category=Scooters">Scooters</a>
+                <a href="list.html?category=E-Scooters">E&#8209;Scooters</a>
+                <a href="list.html?category=Cars">Cars</a>
+                <a href="list.html?category=E-Cars">E&#8209;Cars</a>
+            </div>
+
+            <div class="mobile-nav-item"><a href="about.html">About Us</a></div>
+            <div class="mobile-nav-item"><a href="contact.html">Contact Us</a></div>
+            <div class="mobile-nav-item"><a href="list.html">All Vehicles</a></div>
+
+        </div>
+
+        <!-- Drawer Footer -->
+        <div class="mobile-menu-footer">
+            <div class="mobile-footer-brand">KING MOTORS</div>
+            <a href="login.html" class="mobile-login-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                </svg>
+                Login / Sign Up
+            </a>
+            <button class="mobile-logout-btn" id="mobileLogoutBtn" onclick="handleMobileLogout()" style="display:none;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                Log Out
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Vehicle Detail Section -->
+    <section class="detail-section">
+        <div class="detail-wrap" id="detailWrap">
+            <!-- Filled dynamically by renderVehicleDetail() — simulates fetching from a database -->
+        </div>
+    </section>
+
+    <!-- Floating Action Buttons -->
+    <div class="fab-container" id="fabContainer">
+        <button class="fab-main" onclick="toggleFab()" aria-label="Menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+        </button>
+        <a class="fab-item fab-insta" href="https://www.instagram.com/_.micky._.mack.__" target="_blank" aria-label="Instagram" rel="noopener noreferrer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                <circle cx="12" cy="12" r="4"/>
+                <circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none"/>
+            </svg>
+        </a>
+        <a class="fab-item fab-whatsapp" href="https://wa.me/919080846985" target="_blank" aria-label="WhatsApp" rel="noopener noreferrer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7
+                    8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8
+                    8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5
+                    a8.48 8.48 0 0 1 8 8v.5z"/>
+            </svg>
+        </a>
+        <a class="fab-item fab-wishlist" href="login.html" aria-label="Wishlist">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06
+                    a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78
+                    1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+            </svg>
+        </a>
+    </div>
+
+    <!-- Test Drive Booking Modal -->
+    <div class="test-drive-modal-overlay" id="testDriveModal" onclick="closeTestDriveModal(event)">
+        <div class="test-drive-modal" onclick="event.stopPropagation()">
+            <button class="modal-close-btn" onclick="toggleTestDriveModal()">✕</button>
+            <div class="modal-header">
+                <span class="modal-badge">EXCLUSIVE CONCIERGE</span>
+                <h3 class="modal-title">Schedule VIP Test Drive</h3>
+                <p class="modal-sub">Experience <span id="modalVehicleName">this vehicle</span> firsthand at your convenience.</p>
+            </div>
+            <form class="modal-form" onsubmit="handleTestDriveSubmit(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>FULL NAME</label>
+                        <input type="text" placeholder="John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label>PHONE NUMBER</label>
+                        <input type="tel" placeholder="+91 98765 43210" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>PREFERRED DATE</label>
+                        <input type="date" required id="testDriveDate">
+                    </div>
+                    <div class="form-group">
+                        <label>TIME SLOT</label>
+                        <select required>
+                            <option value="">Select Time</option>
+                            <option>10:00 AM - 12:00 PM</option>
+                            <option>12:00 PM - 02:00 PM</option>
+                            <option>02:00 PM - 04:00 PM</option>
+                            <option>04:00 PM - 06:00 PM</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>PREFERRED LOCATION</label>
+                    <select required>
+                        <option>King Motors Flagship Showroom</option>
+                        <option>Home / Office Doorstep Test Drive</option>
+                    </select>
+                </div>
+                <button type="submit" class="modal-submit-btn">
+                    <span>CONFIRM BOOKING</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+            </form>
+            <div class="modal-success-msg" id="modalSuccessMsg" style="display:none;">
+                <div class="success-icon">✓</div>
+                <h4>Test Drive Requested!</h4>
+                <p>Our sales executive will contact you shortly to confirm your booking.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="vehicle-detail.js"></script>
+</body>
+</html>

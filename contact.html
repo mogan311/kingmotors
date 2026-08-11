@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us – King Motors</title>
+    <meta name="description" content="Contact King Motors in Trichy. Visit us at Anna Nagar, Tennur, Tiruchirappalli. Call or WhatsApp us for any vehicle enquiry.">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="Contact Us – King Motors">
+    <meta property="og:description" content="Get in touch with King Motors, Trichy's trusted vehicle marketplace. Call, WhatsApp, or visit us in Anna Nagar, Tennur.">
+    <meta property="og:image" content="images/kmlogo.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="images/logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        /* ═══════════════════════════════════════════════════
+           CONTACT US — PAGE-SPECIFIC STYLES
+           (shares navbar / footer / fab / fonts / palette with style.css)
+           ═══════════════════════════════════════════════════ */
+
+        .contact-hero {
+            position: relative;
+            width: 100%;
+            height: 46vh;
+            min-height: 320px;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            padding-bottom: 60px;
+        }
+
+        .contact-hero-bg {
+            position: absolute;
+            inset: 0;
+            background-image: url('get_in_touch.jpeg');
+            background-size: cover;
+            background-position: center;
+            z-index: 0;
+        }
+
+        .contact-hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to top,
+                rgba(10, 14, 30, 0.25) 0%,
+                rgba(10, 14, 30, 0.08) 60%,
+                transparent 100%
+            );
+            z-index: 1;
+        }
+
+        .contact-hero-content {
+            position: relative;
+            z-index: 2;
+            padding: 0 60px;
+            max-width: 700px;
+        }
+
+        .contact-badge {
+            display: inline-block;
+            border: 1px solid rgba(255,255,255,0.4);
+            color: #fff;
+            font-family: 'Jost', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            margin-bottom: 18px;
+        }
+
+        .contact-hero-title {
+            font-family: 'Jost', sans-serif;
+            font-size: clamp(20px, 2.6vw, 30px);
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.2;
+        }
+
+        .contact-hero-title .underline {
+            text-decoration: underline;
+            text-underline-offset: 6px;
+            text-decoration-color: #ffa406;
+        }
+
+        /* ─── DOCKET-STYLE INFO STRIP (mirrors the homepage filter-bar look,
+               recast here as a "service docket" of ways to reach us) ─── */
+        .docket-wrap {
+            display: flex;
+            justify-content: center;
+            padding: 0 60px;
+            margin-top: -25px;
+            position: relative;
+            z-index: 3;
+        }
+
+        .docket-bar {
+            display: flex;
+            align-items: stretch;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.14);
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .docket-item {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 22px 24px;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .docket-item:hover { background: rgba(255, 164, 6, 0.06); }
+
+        .docket-icon {
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255, 164, 6, 0.1);
+            border: 1px solid rgba(255, 164, 6, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .docket-label {
+            font-family: 'Jost', sans-serif;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            color: #999;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        .docket-value {
+            font-family: 'Jost', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: #111;
+        }
+
+        .docket-divider {
+            width: 0.5px;
+            background: #eee;
+            margin: 14px 0;
+        }
+
+        /* ─── FORM + MAP ─── */
+        .contact-main {
+            display: flex;
+            gap: 50px;
+            padding: 90px 60px 100px;
+            background: #f9f9f9;
+            font-family: 'Jost', sans-serif;
+        }
+
+        .contact-form-wrap { flex: 1.1; }
+        .contact-map-wrap { flex: 1; display: flex; flex-direction: column; }
+
+        .contact-eyebrow {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: #ffa406;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .contact-form-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #111;
+            margin-bottom: 12px;
+        }
+
+        .contact-form-sub {
+            font-size: 14px;
+            color: #888;
+            line-height: 1.7;
+            margin-bottom: 32px;
+            max-width: 460px;
+        }
+
+        .cf-field { margin-bottom: 18px; }
+
+        .cf-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #555;
+            margin-bottom: 6px;
+        }
+
+        .cf-field input,
+        .cf-field textarea {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-family: 'Jost', sans-serif;
+            font-size: 14px;
+            color: #111;
+            outline: none;
+            background: #fff;
+            transition: border-color 0.2s;
+            resize: vertical;
+        }
+
+        .cf-field input { height: 46px; }
+        .cf-field textarea { min-height: 120px; }
+
+        .cf-field input:focus,
+        .cf-field textarea:focus { border-color: #ffa406; }
+
+        .cf-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .cf-submit {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 8px;
+            background: #111;
+            color: #fff;
+            font-family: 'Jost', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .cf-submit:hover { background: #ffa406; }
+
+        .cf-msg {
+            font-size: 13px;
+            margin-top: 14px;
+            min-height: 18px;
+            line-height: 1.5;
+        }
+
+        .cf-msg.error { color: #e74c3c; }
+        .cf-msg.success { color: #2e9e5b; }
+
+        .map-frame-wrap {
+            border-radius: 16px;
+            overflow: hidden;
+            flex: 1;
+            min-height: 340px;
+            border: 0.5px solid #eee;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+        }
+
+        .map-frame-wrap iframe {
+            width: 100%;
+            height: 100%;
+            min-height: 340px;
+            border: 0;
+            display: block;
+        }
+
+        .map-note {
+            margin-top: 16px;
+            font-size: 13px;
+            color: #888;
+            line-height: 1.6;
+        }
+
+        /* ─── MOBILE ─── */
+        @media (max-width: 768px) {
+            .contact-hero { height: 40vh; min-height: 280px; padding-bottom: 44px; }
+            .contact-hero-content { padding: 0 18px; }
+            .contact-hero-title { font-size: 24px; }
+
+            .docket-wrap { padding: 0 16px; margin-top: -20px; }
+            .docket-bar { flex-direction: column; }
+            .docket-item { padding: 16px 18px; }
+            .docket-divider { width: auto; height: 0.5px; margin: 0 18px; }
+
+            .contact-main { flex-direction: column; padding: 44px 16px 60px; gap: 40px; }
+            .cf-row { grid-template-columns: 1fr; }
+            .contact-form-title { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+
+        <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <a href="index.html" class="brand-name">KING MOTORS</a>
+
+        <ul class="nav-links">
+            <li>
+                <a href="list.html">Categories <span class="chevron">▾</span></a>
+                <div class="dropdown">
+                    <a href="list.html?category=Bikes">Bikes</a>
+                    <a href="list.html?category=E-Bikes">E - Bikes</a>
+                    <a href="list.html?category=Scooters">Scooters</a>
+                    <a href="list.html?category=E-Scooters">E - Scooters</a>
+                    <a href="list.html?category=Cars">Cars</a>
+                    <a href="list.html?category=E-Cars">E - Cars</a>
+                </div>
+            </li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+        </ul>
+
+        <div class="nav-search">
+            <span class="login-icon" onclick="window.location.href='login.html'">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                </svg>
+            </span>
+            <span class="search-icon" onclick="toggleSearch()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+            </span>
+            <div class="search-wrapper">
+                <input type="text" class="search-box" id="searchBox" placeholder="Search vehicles..." onkeydown="handleSearchKey(event, 'searchBox')">
+                <span class="search-clear" id="searchClear" onclick="clearSearch('searchBox', 'searchClear')">✕</span>
+            </div>
+        </div>
+
+    </nav>
+
+    <!-- Mobile search bar -->
+    <div class="mobile-search-bar" id="mobileSearchBar">
+        <div class="mobile-search-inner">
+            <input type="text" id="mobileSearchInput" placeholder="Search vehicles..." onkeydown="handleSearchKey(event, 'mobileSearchInput')">
+            <span class="mobile-search-clear" id="mobileSearchClear" onclick="clearSearch('mobileSearchInput', 'mobileSearchClear')">✕</span>
+        </div>
+    </div>
+
+    <!-- Mobile overlay -->
+    <div class="mobile-overlay" id="mobileOverlay" onclick="toggleMenu()"></div>
+
+    <!-- Mobile drawer -->
+    <div class="mobile-menu" id="mobileMenu">
+
+        <!-- Drawer Header -->
+        <div class="mobile-menu-header">
+            <a href="index.html" class="mobile-menu-brand">KING MOTORS</a>
+            <button class="mobile-close" onclick="toggleMenu()" aria-label="Close menu">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Drawer Body -->
+        <div class="mobile-menu-body">
+
+            <div class="mobile-nav-item" onclick="toggleMobileCategory()">
+                <span>Categories</span>
+                <span class="mobile-chevron" id="mobileCat">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </span>
+            </div>
+            <div class="mobile-dropdown" id="mobileCatDropdown">
+                <a href="list.html?category=Bikes">Bikes</a>
+                <a href="list.html?category=E-Bikes">E&#8209;Bikes</a>
+                <a href="list.html?category=Scooters">Scooters</a>
+                <a href="list.html?category=E-Scooters">E&#8209;Scooters</a>
+                <a href="list.html?category=Cars">Cars</a>
+                <a href="list.html?category=E-Cars">E&#8209;Cars</a>
+            </div>
+
+            <div class="mobile-nav-item"><a href="about.html">About Us</a></div>
+            <div class="mobile-nav-item"><a href="contact.html">Contact Us</a></div>
+            <div class="mobile-nav-item"><a href="list.html">All Vehicles</a></div>
+
+        </div>
+
+        <!-- Drawer Footer -->
+        <div class="mobile-menu-footer">
+            <div class="mobile-footer-brand">KING MOTORS</div>
+            <a href="login.html" class="mobile-login-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                </svg>
+                Login / Sign Up
+            </a>
+            <button class="mobile-logout-btn" id="mobileLogoutBtn" onclick="handleMobileLogout()" style="display:none;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                Log Out
+            </button>
+        </div>
+
+    </div>
+
+    <!-- ═══ CONTACT HERO ═══ -->
+    <section class="contact-hero">
+        <div class="contact-hero-bg"></div>
+        <div class="contact-hero-overlay"></div>
+    </section>
+
+    <!-- ═══ DOCKET-STYLE QUICK CONTACT STRIP ═══ -->
+    <div class="docket-wrap">
+        <div class="docket-bar">
+
+            <a class="docket-item reveal-on-scroll" style="transition-delay: 0.1s;" href="https://maps.google.com/?q=King+Motors,+33,+17,+Pattabiraman+Salai,+Anna+Nagar,+Tennur,+Tiruchirappalli,+Tamil+Nadu+620017" target="_blank" rel="noopener noreferrer">
+                <div class="docket-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffa406" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="docket-label">Visit</div>
+                    <div class="docket-value">Anna Nagar, Trichy</div>
+                </div>
+            </a>
+
+            <div class="docket-divider"></div>
+
+            <a class="docket-item reveal-on-scroll" style="transition-delay: 0.2s;" href="tel:+919080846985">
+                <div class="docket-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffa406" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="docket-label">Call</div>
+                    <div class="docket-value">+91 90808 46985</div>
+                </div>
+            </a>
+
+            <div class="docket-divider"></div>
+
+            <a class="docket-item reveal-on-scroll" style="transition-delay: 0.3s;" href="https://wa.me/919080846985" target="_blank" rel="noopener noreferrer">
+                <div class="docket-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffa406" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="docket-label">WhatsApp</div>
+                    <div class="docket-value">Chat with us</div>
+                </div>
+            </a>
+
+            <div class="docket-divider"></div>
+
+            <a class="docket-item reveal-on-scroll" style="transition-delay: 0.4s;" href="mailto:moganjana711@gmail.com">
+                <div class="docket-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffa406" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                        <polyline points="22,6 12,13 2,6"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="docket-label">Email</div>
+                    <div class="docket-value">moganjana711@gmail.com</div>
+                </div>
+            </a>
+
+        </div>
+    </div>
+
+    <!-- ═══ FORM + MAP ═══ -->
+    <section class="contact-main">
+
+        <div class="contact-form-wrap reveal-left">
+            <p class="contact-eyebrow">Send a Message</p>
+            <h2 class="contact-form-title">Tell Us What You're Looking For</h2>
+            <p class="contact-form-sub">Whether it's a question about a listing or you'd like us to keep an eye out for something specific, drop us a line and we'll get back to you shortly.</p>
+
+            <form id="contactForm" onsubmit="return handleContactSubmit(event)">
+                <div class="cf-row">
+                    <div class="cf-field">
+                        <label for="cf-name">Full Name</label>
+                        <input type="text" id="cf-name" placeholder="Your name" required>
+                    </div>
+                    <div class="cf-field">
+                        <label for="cf-phone">Mobile Number</label>
+                        <input type="tel" id="cf-phone" placeholder="10-digit mobile number" pattern="[0-9]{10}" maxlength="10" required>
+                    </div>
+                </div>
+                <div class="cf-field">
+                    <label for="cf-email">Email Address</label>
+                    <input type="email" id="cf-email" placeholder="you@example.com" required>
+                </div>
+                <div class="cf-field">
+                    <label for="cf-message">Message</label>
+                    <textarea id="cf-message" placeholder="Tell us what vehicle you're interested in..." required></textarea>
+                </div>
+                <button type="submit" class="cf-submit" id="cfSubmitBtn">Send Message</button>
+                <p class="cf-msg" id="cfMsg"></p>
+            </form>
+        </div>
+
+        <div class="contact-map-wrap reveal-right">
+            <p class="contact-eyebrow">Find Us</p>
+            <h2 class="contact-form-title" style="margin-bottom:20px;">Our Showroom</h2>
+            <div class="map-frame-wrap">
+                <iframe
+                    src="https://maps.google.com/maps?q=King+Motors,+33,+17,+Pattabiraman+Salai,+Anna+Nagar,+Tennur,+Tiruchirappalli,+Tamil+Nadu+620017&output=embed"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    title="King Motors location">
+                </iframe>
+            </div>
+            <p class="map-note">33, 17 Pattabiraman Salai, Anna Nagar, Tennur, Tiruchirappalli, Tamil Nadu 620017</p>
+        </div>
+
+    </section>
+
+    <!-- Floating Action Button (icon only — cycles through brand icons every few seconds) -->
+    <div class="fab-container" id="fabContainer">
+        <button class="fab-main" onclick="toggleFab()" aria-label="Menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-grid">
+
+            <div class="footer-brand">
+                <div class="footer-logo">King Motors</div>
+                <p class="footer-tagline">20 years of trustable marketplace for best automotive assets, precision in every detail.</p>
+                <div class="footer-socials">
+                    <a href="https://wa.me/919080846985" target="_blank" class="social-icon" aria-label="WhatsApp" rel="noopener noreferrer">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                        </svg>
+                    </a>
+                    <a href="https://www.instagram.com/_.micky._.mack.__" target="_blank" class="social-icon" aria-label="Instagram" rel="noopener noreferrer">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                            <circle cx="12" cy="12" r="4"/>
+                            <circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none"/>
+                        </svg>
+                    </a>
+                    <a href="https://maps.google.com/?q=King+Motors,+33,+17,+Pattabiraman+Salai,+Anna+Nagar,+Tennur,+Tiruchirappalli,+Tamil+Nadu+620017" target="_blank" class="social-icon" aria-label="Google Maps" rel="noopener noreferrer">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/>
+                            <circle cx="12" cy="10" r="3"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">CATEGORIES</h4>
+                <ul class="footer-links">
+                    <li><a href="list.html?category=Bikes">Bikes</a></li>
+                    <li><a href="list.html?category=E-Bikes">E - Bikes</a></li>
+                    <li><a href="list.html?category=Scooters">Scooters</a></li>
+                    <li><a href="list.html?category=E-Scooters">E - Scooters</a></li>
+                    <li><a href="list.html?category=Cars">Cars</a></li>
+                    <li><a href="list.html?category=E-Cars">E - Cars</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">COMPANY</h4>
+                <ul class="footer-links">
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">NEWSLETTER</h4>
+                <p class="footer-newsletter-text">Stay updated with our latest inventory and market insights.</p>
+                <form class="footer-form" onsubmit="sendMail(event)">
+                    <input type="email" id="footerEmail" placeholder="Your email address" required>
+                    <button type="submit">Send Mail</button>
+                </form>
+                <p class="footer-form-msg" id="footerMsg"></p>
+            </div>
+
+        </div>
+        <div class="footer-bottom">
+            <p>© 2025 King Motors. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        // Contact form → opens the user's mail client with a pre-filled message,
+        // the same lightweight pattern used by the newsletter form (no backend needed).
+        function handleContactSubmit(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('cf-name').value.trim();
+            const phone = document.getElementById('cf-phone').value.trim();
+            const email = document.getElementById('cf-email').value.trim();
+            const message = document.getElementById('cf-message').value.trim();
+            const msgEl = document.getElementById('cfMsg');
+            const btn = document.getElementById('cfSubmitBtn');
+
+            if (!/^[0-9]{10}$/.test(phone)) {
+                msgEl.className = 'cf-msg error';
+                msgEl.textContent = 'Please enter a valid 10-digit mobile number.';
+                return false;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+
+            const subject = encodeURIComponent(`New enquiry from ${name}`);
+            const body = encodeURIComponent(
+                `Name: ${name}\nMobile: ${phone}\nEmail: ${email}\n\nMessage:\n${message}`
+            );
+
+            window.location.href = `mailto:moganjana711@gmail.com?subject=${subject}&body=${body}`;
+
+            msgEl.className = 'cf-msg success';
+            msgEl.textContent = 'Thanks! Your mail app should open with your message ready to send.';
+            btn.disabled = false;
+            btn.textContent = 'Send Message';
+            document.getElementById('contactForm').reset();
+
+            setTimeout(() => { msgEl.textContent = ''; }, 6000);
+            return false;
+        }
+    </script>
+</body>
+</html>

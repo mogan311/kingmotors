@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login / Sign Up – King Motors</title>
+    <meta name="description" content="Sign in or create your King Motors account to save your favourite vehicles to your wishlist.">
+    <meta name="robots" content="noindex, follow">
+    <meta property="og:title" content="Login – King Motors">
+    <meta property="og:description" content="Sign in to your King Motors account to access your wishlist.">
+    <link rel="icon" href="images/logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * { padding: 0; margin: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Jost', sans-serif;
+            background: #f9f9f9;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            height: 64px;
+            background: #fff;
+            border-bottom: 0.5px solid #e0e0e0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: #111;
+            letter-spacing: 2px;
+            text-decoration: none;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #111;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover { color: #ffa406; }
+
+        .auth-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 50px 16px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 420px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 32px rgba(0,0,0,0.08);
+            border: 0.5px solid #eee;
+            overflow: hidden;
+        }
+
+        .auth-header {
+            text-align: center;
+            padding: 36px 32px 0;
+        }
+
+        .auth-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #111;
+            margin-bottom: 6px;
+        }
+
+        .auth-header p {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 24px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            margin: 0 32px;
+            background: #f2f2f2;
+            border-radius: 10px;
+            padding: 4px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: #888;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            user-select: none;
+        }
+
+        .auth-tab.active {
+            background: #111;
+            color: #fff;
+        }
+
+        .auth-body {
+            padding: 28px 32px 36px;
+        }
+
+        .auth-form { display: none; flex-direction: column; gap: 16px; }
+        .auth-form.active { display: flex; }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #555;
+            margin-bottom: 6px;
+        }
+
+        .field input {
+            width: 100%;
+            height: 44px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 0 14px;
+            font-family: 'Jost', sans-serif;
+            font-size: 14px;
+            color: #111;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .field input:focus { border-color: #ffa406; }
+        .field input::placeholder { color: #bbb; }
+
+        .password-wrap { position: relative; }
+        .password-wrap input { padding-right: 44px; }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            transition: color 0.2s;
+            user-select: none;
+        }
+
+        .password-toggle:hover { color: #ffa406; }
+        .password-toggle svg { display: block; }
+        .password-toggle .eye-off { display: none; }
+        .password-toggle.showing .eye { display: none; }
+        .password-toggle.showing .eye-off { display: block; }
+
+        .auth-submit {
+            width: 100%;
+            height: 46px;
+            border: none;
+            border-radius: 8px;
+            background: #111;
+            color: #fff;
+            font-family: 'Jost', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 4px;
+        }
+
+        .auth-submit:hover { background: #ffa406; }
+        .auth-submit:disabled { background: #ccc; cursor: not-allowed; }
+
+        .auth-msg {
+            font-size: 13px;
+            margin-top: 14px;
+            text-align: center;
+            min-height: 18px;
+            line-height: 1.5;
+        }
+
+        .auth-msg.error { color: #e74c3c; }
+        .auth-msg.success { color: #2e9e5b; }
+
+        .auth-switch {
+            text-align: center;
+            font-size: 13px;
+            color: #888;
+            margin-top: 18px;
+        }
+
+        .auth-switch a {
+            color: #ffa406;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .dashboard-wrap { flex: 1; padding: 50px 60px 70px; }
+
+        .dashboard-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 0.5px solid #e0e0e0;
+        }
+
+        .dashboard-welcome { font-size: 26px; font-weight: 700; color: #111; margin-bottom: 8px; }
+        .dashboard-welcome span { color: #ffa406; }
+        .dashboard-tagline { font-size: 14px; color: #888; }
+
+        .logout-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 22px;
+            border: 1.5px solid #111;
+            border-radius: 8px;
+            background: transparent;
+            font-family: 'Jost', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: #111;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .logout-btn:hover { background: #111; color: #fff; }
+
+        .wishlist-heading { font-size: 20px; font-weight: 600; color: #111; margin-bottom: 4px; }
+        .wishlist-subcount { font-size: 13px; color: #888; margin-bottom: 24px; }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 70px 20px;
+            text-align: center;
+        }
+
+        .empty-state svg { stroke: #ddd; margin-bottom: 20px; }
+        .empty-state h3 { font-size: 18px; font-weight: 600; color: #aaa; margin-bottom: 10px; }
+        .empty-state p { font-size: 14px; color: #bbb; margin-bottom: 28px; }
+
+        .empty-state a {
+            display: inline-block;
+            padding: 11px 30px;
+            background: #111;
+            color: #fff;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .empty-state a:hover { background: #ffa406; }
+
+        .wishlist-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+        .wl-card {
+            background: #fff;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+            transition: box-shadow 0.3s ease, transform 0.3s ease;
+        }
+
+        .wl-card:hover { box-shadow: 0 6px 28px rgba(0,0,0,0.13); transform: translateY(-3px); }
+
+        .wl-img-wrap { position: relative; width: 100%; height: 190px; overflow: hidden; background: #f0f0f0; }
+        .wl-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+        .wl-card:hover .wl-img-wrap img { transform: scale(1.04); }
+
+        .wl-remove-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #fff;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+            transition: background 0.2s;
+        }
+
+        .wl-remove-btn:hover { background: #ffe0e0; }
+        .wl-remove-btn svg { stroke: #e74c3c; }
+
+        .wl-info { padding: 16px 18px 18px; }
+
+        .wl-top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+        .wl-name { font-size: 15px; font-weight: 600; color: #111; }
+        .wl-price { font-size: 15px; font-weight: 700; color: #ffa406; white-space: nowrap; }
+
+        .wl-specs {
+            display: flex;
+            margin-bottom: 16px;
+            border-top: 0.5px solid #f0f0f0;
+            padding-top: 14px;
+        }
+
+        .wl-spec-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            text-align: center;
+            border-right: 0.5px solid #f0f0f0;
+            padding: 0 8px;
+        }
+
+        .wl-spec-item:last-child { border-right: none; }
+        .wl-spec-label { font-size: 9px; font-weight: 600; letter-spacing: 1px; color: #aaa; text-transform: uppercase; }
+        .wl-spec-value { font-size: 12px; font-weight: 500; color: #333; }
+
+        .wl-contact-btn {
+            width: 100%;
+            padding: 11px 0;
+            border: 1.5px solid #111;
+            border-radius: 8px;
+            background: transparent;
+            font-family: 'Jost', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: #111;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .wl-contact-btn:hover { background: #111; color: #fff; }
+
+        .footer {
+            background: #1a1a2e;
+            font-family: 'Jost', sans-serif;
+            padding: 60px 60px 0;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr 1fr 1.4fr;
+            gap: 50px;
+            padding-bottom: 50px;
+            border-bottom: 0.5px solid rgba(255,255,255,0.1);
+        }
+
+        .footer-logo {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+        }
+
+        .footer-tagline { font-size: 13px; color: #aaa; line-height: 1.7; margin-bottom: 22px; max-width: 280px; }
+        .footer-socials { display: flex; gap: 12px; }
+
+        .social-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            text-decoration: none;
+        }
+
+        .social-icon:hover { background: #ffa406; }
+
+        .footer-heading {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: #fff;
+            margin-bottom: 18px;
+            text-transform: uppercase;
+        }
+
+        .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+        .footer-links li a {
+            font-size: 14px;
+            color: #aaa;
+            text-decoration: none;
+            transition: color 0.2s;
+            font-family: 'Jost', sans-serif;
+        }
+
+        .footer-links li a:hover { color: #ffa406; }
+
+        .footer-newsletter-text { font-size: 13px; color: #aaa; line-height: 1.6; margin-bottom: 16px; }
+        .footer-form { display: flex; flex-direction: column; gap: 10px; }
+
+        .footer-form input {
+            width: 100%;
+            height: 40px;
+            border: 0.5px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            padding: 0 12px;
+            background: rgba(255,255,255,0.06);
+            color: #fff;
+            font-family: 'Jost', sans-serif;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .footer-form input::placeholder { color: #666; }
+        .footer-form input:focus { border-color: #ffa406; }
+
+        .footer-form button {
+            width: 100%;
+            height: 40px;
+            border-radius: 8px;
+            border: none;
+            background: #fff;
+            color: #111;
+            font-family: 'Jost', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .footer-form button:hover { background: #ffa406; color: #fff; }
+
+        .footer-form-msg { font-size: 13px; color: #4caf50; margin-top: 6px; min-height: 18px; }
+
+        .footer-bottom { padding: 20px 0; text-align: center; }
+        .footer-bottom p { font-size: 13px; color: #555; font-family: 'Jost', sans-serif; }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 0 16px; }
+            .auth-wrap { padding: 30px 12px; }
+            .auth-header { padding: 28px 20px 0; }
+            .auth-tabs { margin: 0 20px; }
+            .auth-body { padding: 24px 20px 30px; }
+
+            .dashboard-wrap { padding: 30px 16px 50px; }
+            .dashboard-header { flex-direction: column; gap: 16px; }
+            .dashboard-welcome { font-size: 20px; }
+            .logout-btn { width: 100%; justify-content: center; }
+            .wishlist-grid { grid-template-columns: 1fr; }
+
+            .footer { padding: 50px 16px 0; }
+            .footer-grid { grid-template-columns: 1fr; gap: 36px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="brand-name">KING MOTORS</a>
+        <a href="index.html" class="back-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"/>
+                <polyline points="12 19 5 12 12 5"/>
+            </svg>
+            Back to Home
+        </a>
+    </nav>
+
+    <div id="authWrap">
+        <div class="auth-wrap">
+            <div class="auth-card">
+
+                <div class="auth-header">
+                    <h1>Welcome to King Motors</h1>
+                    <p>Sign in to your account or create a new one</p>
+
+                    <div class="auth-tabs">
+                        <div class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Log In</div>
+                        <div class="auth-tab" id="tabSignup" onclick="switchTab('signup')">Sign Up</div>
+                    </div>
+                </div>
+
+                <div class="auth-body">
+
+                    <form class="auth-form active" id="loginForm" onsubmit="return handleLogin(event)">
+                        <div class="field">
+                            <label for="loginEmail">Email Address</label>
+                            <input type="email" id="loginEmail" placeholder="you@example.com" required>
+                        </div>
+                        <div class="field">
+                            <label for="loginPassword">Password</label>
+                            <div class="password-wrap">
+                                <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                                <span class="password-toggle" onclick="togglePassword('loginPassword', this)" aria-label="Show password">
+                                    <svg class="eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+                                    <svg class="eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.6 18.6 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                                        <line x1="1" y1="1" x2="23" y2="23"/>
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+                        <button type="submit" class="auth-submit" id="loginBtn">Log In</button>
+                        <p class="auth-msg" id="loginMsg"></p>
+                        <p class="auth-switch">Don't have an account? <a onclick="switchTab('signup')">Sign up</a></p>
+                    </form>
+
+                    <form class="auth-form" id="signupForm" onsubmit="return handleSignup(event)">
+                        <div class="field">
+                            <label for="signupName">Full Name</label>
+                            <input type="text" id="signupName" placeholder="Your full name" required>
+                        </div>
+                        <div class="field">
+                            <label for="signupMobile">Mobile Number</label>
+                            <input type="tel" id="signupMobile" placeholder="10-digit mobile number" pattern="[0-9]{10}" maxlength="10" required>
+                        </div>
+                        <div class="field">
+                            <label for="signupEmail">Email Address</label>
+                            <input type="email" id="signupEmail" placeholder="you@example.com" required>
+                        </div>
+                        <div class="field">
+                            <label for="signupPassword">Password</label>
+                            <div class="password-wrap">
+                                <input type="password" id="signupPassword" placeholder="At least 6 characters" minlength="6" required>
+                                <span class="password-toggle" onclick="togglePassword('signupPassword', this)" aria-label="Show password">
+                                    <svg class="eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+                                    <svg class="eye-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.6 18.6 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                                        <line x1="1" y1="1" x2="23" y2="23"/>
+                                    </svg>
+                                </span>
+                            </div>
+                        </div>
+                        <button type="submit" class="auth-submit" id="signupBtn">Create Account</button>
+                        <p class="auth-msg" id="signupMsg"></p>
+                        <p class="auth-switch">Already have an account? <a onclick="switchTab('login')">Log in</a></p>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-wrap" id="dashboardWrap" style="display:none;">
+
+        <div class="dashboard-header">
+            <div>
+                <h1 class="dashboard-welcome"><span id="dashboardName">User</span>, welcome to King Motors</h1>
+                <p class="dashboard-tagline">20 years of trustable service in the reselling market.</p>
+            </div>
+            <button class="logout-btn" onclick="handleLogout()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+                Log Out
+            </button>
+        </div>
+
+        <h2 class="wishlist-heading">My Wishlist</h2>
+        <p class="wishlist-subcount" id="wishlistCount">0 vehicles saved</p>
+
+        <div id="wishlistContent"></div>
+
+    </div>
+
+    <footer class="footer">
+        <div class="footer-grid">
+
+            <div class="footer-brand">
+                <div class="footer-logo">King Motors</div>
+                <p class="footer-tagline">20 years of trustable marketplace for best automotive assets, precision in every detail.</p>
+                <div class="footer-socials">
+                    <a href="https://wa.me/919080846985" target="_blank" class="social-icon" aria-label="WhatsApp" rel="noopener noreferrer">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                        </svg>
+                    </a>
+                    <a href="https://www.instagram.com/_.micky._.mack.__" target="_blank" class="social-icon" aria-label="Instagram" rel="noopener noreferrer">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                            <circle cx="12" cy="12" r="4"/>
+                            <circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none"/>
+                        </svg>
+                    </a>
+                    <a href="https://maps.google.com/?q=King+Motors,+33,+17,+Pattabiraman+Salai,+Anna+Nagar,+Tennur,+Tiruchirappalli,+Tamil+Nadu+620017" target="_blank" class="social-icon" aria-label="Google Maps" rel="noopener noreferrer">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/>
+                            <circle cx="12" cy="10" r="3"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">CATEGORIES</h4>
+                <ul class="footer-links">
+                    <li><a href="list.html?category=Bikes">Bikes</a></li>
+                    <li><a href="list.html?category=E-Bikes">E - Bikes</a></li>
+                    <li><a href="list.html?category=Scooters">Scooters</a></li>
+                    <li><a href="list.html?category=E-Scooters">E - Scooters</a></li>
+                    <li><a href="list.html?category=Cars">Cars</a></li>
+                    <li><a href="list.html?category=E-Cars">E - Cars</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">COMPANY</h4>
+                <ul class="footer-links">
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="contact.html">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">NEWSLETTER</h4>
+                <p class="footer-newsletter-text">Stay updated with our latest inventory and market insights.</p>
+                <form class="footer-form" onsubmit="return false;">
+                    <input type="email" id="footerEmail" placeholder="Your email address" required>
+                    <button type="submit">Send Mail</button>
+                </form>
+                <p class="footer-form-msg" id="footerMsg"></p>
+            </div>
+
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 King Motors. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const SUPABASE_URL = "https://pesqwpvwvfqxwfrzktfb.supabase.co";
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBlc3F3cHZ3dmZxeHdmcnprdGZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI2Mzk0OTQsImV4cCI6MjA5ODIxNTQ5NH0.OSSO6kiUNdMGrrq-dzVa_mNofkmkLe9NYmeztLB2euU";
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // The one account allowed to manage vehicle listings.
+        // On successful login, this email is redirected straight to
+        // add-vehicle.html instead of the normal King Motors dashboard.
+        const ADMIN_EMAIL = "moganjana711@gmail.com";
+
+        function switchTab(tab) {
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const tabLogin = document.getElementById('tabLogin');
+            const tabSignup = document.getElementById('tabSignup');
+
+            if (tab === 'login') {
+                loginForm.classList.add('active');
+                signupForm.classList.remove('active');
+                tabLogin.classList.add('active');
+                tabSignup.classList.remove('active');
+            } else {
+                signupForm.classList.add('active');
+                loginForm.classList.remove('active');
+                tabSignup.classList.add('active');
+                tabLogin.classList.remove('active');
+            }
+        }
+
+        function togglePassword(inputId, iconEl) {
+            const input = document.getElementById(inputId);
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            iconEl.classList.toggle('showing', isHidden);
+            iconEl.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+        }
+
+        function setMsg(id, text, type) {
+            const el = document.getElementById(id);
+            el.textContent = text;
+            el.className = 'auth-msg' + (type ? ' ' + type : '');
+        }
+
+        async function handleSignup(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('signupName').value.trim();
+            const mobile = document.getElementById('signupMobile').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const btn = document.getElementById('signupBtn');
+
+            if (!/^[0-9]{10}$/.test(mobile)) {
+                setMsg('signupMsg', 'Please enter a valid 10-digit mobile number.', 'error');
+                return false;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Creating Account...';
+            setMsg('signupMsg', '', '');
+
+            const { data, error } = await supabaseClient.auth.signUp({
+                email: email,
+                password: password,
+                options: {
+                    data: { full_name: name, mobile_number: mobile },
+                    emailRedirectTo: window.location.origin + '/login.html'
+                }
+            });
+
+            btn.disabled = false;
+            btn.textContent = 'Create Account';
+
+            if (error) {
+                setMsg('signupMsg', error.message, 'error');
+                return false;
+            }
+
+            document.getElementById('signupForm').reset();
+            setMsg('signupMsg', 'Account created! We have sent a confirmation email to ' + email + '. Please check your inbox to verify your account.', 'success');
+            return false;
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('loginBtn');
+
+            btn.disabled = true;
+            btn.textContent = 'Logging In...';
+            setMsg('loginMsg', '', '');
+
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+            btn.disabled = false;
+            btn.textContent = 'Log In';
+
+            if (error) {
+                setMsg('loginMsg', error.message, 'error');
+                return false;
+            }
+
+            document.getElementById('loginForm').reset();
+
+            // Admin account → straight to the Add Vehicle page, skip the King Motors dashboard.
+            if (data.user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+                setMsg('loginMsg', 'Admin login successful! Redirecting...', 'success');
+                setTimeout(() => {
+                    window.location.href = 'add-vehicle.html';
+                }, 600);
+                return false;
+            }
+
+            setMsg('loginMsg', 'Login successful!', 'success');
+            showDashboard(data.user);
+            return false;
+        }
+
+        async function handleLogout() {
+            await supabaseClient.auth.signOut();
+            document.getElementById('dashboardWrap').style.display = 'none';
+            document.getElementById('authWrap').style.display = 'block';
+            switchTab('login');
+        }
+
+        function showDashboard(user) {
+            // Safety net: if an admin session somehow lands here (e.g. back button),
+            // send them to the admin page instead of showing the customer dashboard.
+            if (user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+                window.location.href = 'add-vehicle.html';
+                return;
+            }
+
+            const name = (user && user.user_metadata && user.user_metadata.full_name)
+                ? user.user_metadata.full_name.split(' ')[0]
+                : (user && user.email ? user.email.split('@')[0] : 'User');
+
+            document.getElementById('dashboardName').textContent = name;
+            document.getElementById('authWrap').style.display = 'none';
+            document.getElementById('dashboardWrap').style.display = 'block';
+            renderWishlist();
+        }
+
+        function getWishlist() {
+            return JSON.parse(localStorage.getItem('kmWishlist') || '[]');
+        }
+
+        function saveWishlist(list) {
+            localStorage.setItem('kmWishlist', JSON.stringify(list));
+        }
+
+        function removeFromWishlist(index) {
+            let list = getWishlist();
+            list.splice(index, 1);
+            saveWishlist(list);
+            renderWishlist();
+        }
+
+        function renderWishlist() {
+            const list = getWishlist();
+            const container = document.getElementById('wishlistContent');
+            const countEl = document.getElementById('wishlistCount');
+            countEl.textContent = `${list.length} vehicle${list.length !== 1 ? 's' : ''} saved`;
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06
+                                a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78
+                                1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                        </svg>
+                        <h3>Your wishlist is empty</h3>
+                        <p>Browse our inventory and save vehicles you love.</p>
+                        <a href="list.html">Explore Inventory</a>
+                    </div>`;
+                return;
+            }
+
+            const cards = list.map((v, i) => `
+                <div class="wl-card">
+                    <div class="wl-img-wrap">
+                        <img loading="lazy" decoding="async" src="${v.image}" alt="${v.name}">
+                        <button class="wl-remove-btn" onclick="removeFromWishlist(${i})">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06
+                                    a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78
+                                    1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="#e74c3c" stroke="#e74c3c"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="wl-info">
+                        <div class="wl-top-row">
+                            <span class="wl-name">${v.name}</span>
+                            <span class="wl-price">${v.price}</span>
+                        </div>
+                        <div class="wl-specs">
+                            <div class="wl-spec-item">
+                                <span class="wl-spec-label">YEAR</span>
+                                <span class="wl-spec-value">${v.year}</span>
+                            </div>
+                            <div class="wl-spec-item">
+                                <span class="wl-spec-label">KM DRIVEN</span>
+                                <span class="wl-spec-value">${v.kmDriven}</span>
+                            </div>
+                            <div class="wl-spec-item">
+                                <span class="wl-spec-label">OWNERSHIP</span>
+                                <span class="wl-spec-value">${v.ownership}</span>
+                            </div>
+                        </div>
+                        <button class="wl-contact-btn" onclick="window.location.href='contact.html'">Contact Us</button>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = `<div class="wishlist-grid">${cards}</div>`;
+        }
+
+        (async function checkSession() {
+            const { data } = await supabaseClient.auth.getSession();
+            if (data && data.session) {
+                showDashboard(data.session.user);
+            }
+        })();
+    </script>
+
+</body>
+</html>
