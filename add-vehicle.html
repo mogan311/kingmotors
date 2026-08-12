@@ -413,7 +413,11 @@
 
                 if (error) {
                     console.error(error);
-                    setFormMsg('Could not save: ' + error.message, 'error');
+                    if (error.message && error.message.includes('row-level security')) {
+                        setFormMsg('Could not save: Row-Level Security (RLS) policy error on "vehicles" table. Please run the SQL command in Supabase SQL Editor to allow inserts.', 'error');
+                    } else {
+                        setFormMsg('Could not save: ' + error.message, 'error');
+                    }
                     return false;
                 }
 

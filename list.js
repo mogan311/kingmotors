@@ -77,7 +77,15 @@ async function fetchVehicles(category, search) {
         return [];
     }
 
-    return data || [];
+    const list = data || [];
+    // Sort newest vehicles first (order 3, 2, 1) matching Trending Inventory
+    list.sort((a, b) => {
+        const timeA = a.created_at ? new Date(a.created_at).getTime() : (a.date_added ? new Date(a.date_added).getTime() : (a.id || 0));
+        const timeB = b.created_at ? new Date(b.created_at).getTime() : (b.date_added ? new Date(b.date_added).getTime() : (b.id || 0));
+        return timeB - timeA;
+    });
+
+    return list;
 }
 
 function mapVehicle(v) {
