@@ -600,35 +600,37 @@ document.addEventListener('DOMContentLoaded', initScrollFramePlayer);
 
 
 // ─── SEND MAIL ───
-function sendMail(e) {
+async function sendMail(e) {
     e.preventDefault();
     const email = document.getElementById('footerEmail').value.trim();
     const msg = document.getElementById('footerMsg');
 
-    const allowedDomains = ['gmail.com', 'outlook.com', 'yahoo.com'];
     const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
     if (!emailPattern.test(email)) {
         msg.style.color = '#e74c3c';
-        msg.textContent = 'Please enter a proper email address.';
+        msg.textContent = 'Please enter a valid email address (e.g. user@domain.com).';
         return;
     }
 
-    const domain = email.split('@')[1].toLowerCase();
-    if (!allowedDomains.includes(domain)) {
-        msg.style.color = '#e74c3c';
-        msg.textContent = 'Please enter a proper email address (gmail.com, outlook.com or yahoo.com).';
-        return;
+    try {
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+            const SUPABASE_URL = "https://pesqwpvwvfqxwfrzktfb.supabase.co";
+            const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBlc3F3cHZ3dmZxeHdmcnprdGZiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI2Mzk0OTQsImV4cCI6MjA5ODIxNTQ5NH0.OSSO6kiUNdMGrrq-dzVa_mNofkmkLe9NYmeztLB2euU";
+            const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            await supabaseClient.from('enquiries').insert([{
+                name: 'Newsletter Subscriber', email: email, message: 'Newsletter subscription request', created_at: new Date().toISOString()
+            }]);
+        }
+    } catch (err) {
+        console.warn('Newsletter log fallback:', err);
     }
-
-    const mailto = `mailto:moganjana711@gmail.com?subject=Newsletter Subscription&body=New subscription request from: ${email}`;
-    window.location.href = mailto;
 
     msg.style.color = '#4caf50';
-    msg.textContent = 'Thank you! We will keep you updated.';
+    msg.textContent = 'Thank you for subscribing to King Motors updates!';
     document.getElementById('footerEmail').value = '';
 
-    setTimeout(() => { msg.textContent = ''; }, 5000);
+    setTimeout(() => { msg.textContent = ''; }, 6000);
 }
 
 /* ==========================================================================

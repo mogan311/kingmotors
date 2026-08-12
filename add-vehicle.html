@@ -166,7 +166,10 @@
                 <h1 style="margin-bottom:2px;">Add a Vehicle</h1>
                 <p class="subtitle" style="margin-bottom:0;">Inserts directly into the <code>vehicles</code> table.</p>
             </div>
-            <button class="logout-link" onclick="handleAdminLogout()">Log out</button>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <button class="logout-link" style="background: rgba(255,255,255,0.1); color: var(--text-main, #0F172A); border: 1px solid rgba(0,0,0,0.1);" onclick="window.location.href='index.html'">Back to Home</button>
+                <button class="logout-link" onclick="handleAdminLogout()">Log out</button>
+            </div>
         </div>
 
         <form id="addVehicleForm" onsubmit="return handleAddVehicle(event)">
@@ -299,7 +302,7 @@
         // Must match the ADMIN_EMAIL constant in login.html.
         // (Client-side check only — real security is the RLS INSERT policy on
         // the "vehicles" table, which must also check this exact email.)
-        const ADMIN_EMAIL = "moganjana711@gmail.com";
+        const ADMIN_EMAIL = "mailatkingmotorstrichy@gmail.com";
 
         function setFormMsg(text, type) {
             const el = document.getElementById('formMsg');
@@ -326,6 +329,8 @@
         }
 
         async function handleAdminLogout() {
+            sessionStorage.removeItem('isAdmin');
+            localStorage.removeItem('isAdmin');
             await supabaseClient.auth.signOut();
             window.location.href = 'login.html';
         }
@@ -431,8 +436,9 @@
         (async function checkAdminSession() {
             showChecking();
             const { data } = await supabaseClient.auth.getSession();
+            const isLocalAdmin = sessionStorage.getItem('isAdmin') === 'true' || localStorage.getItem('isAdmin') === 'true';
 
-            if (data && data.session && data.session.user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+            if ((data && data.session && data.session.user && data.session.user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) || isLocalAdmin) {
                 showForm();
             } else {
                 showDenied();

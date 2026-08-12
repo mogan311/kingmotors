@@ -583,7 +583,7 @@
         <div class="dashboard-header">
             <div>
                 <h1 class="dashboard-welcome"><span id="dashboardName">User</span>, welcome to King Motors</h1>
-                <p class="dashboard-tagline">20 years of trustable service in the reselling market.</p>
+                <p class="dashboard-tagline">15 years of trustable service in the reselling market.</p>
             </div>
             <button class="logout-btn" onclick="handleLogout()">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -607,14 +607,14 @@
 
             <div class="footer-brand">
                 <div class="footer-logo">King Motors</div>
-                <p class="footer-tagline">20 years of trustable marketplace for best automotive assets, precision in every detail.</p>
+                <p class="footer-tagline">15 years of trustable marketplace for best automotive assets, precision in every detail.</p>
                 <div class="footer-socials">
-                    <a href="https://wa.me/919080846985" target="_blank" class="social-icon" aria-label="WhatsApp" rel="noopener noreferrer">
+                    <a href="https://wa.me/919095417471" target="_blank" class="social-icon" aria-label="WhatsApp" rel="noopener noreferrer">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
                         </svg>
                     </a>
-                    <a href="https://www.instagram.com/_.micky._.mack.__" target="_blank" class="social-icon" aria-label="Instagram" rel="noopener noreferrer">
+                    <a href="https://www.instagram.com/king_motors_trichy" target="_blank" class="social-icon" aria-label="Instagram" rel="noopener noreferrer">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
                             <circle cx="12" cy="12" r="4"/>
@@ -674,7 +674,7 @@
         // The one account allowed to manage vehicle listings.
         // On successful login, this email is redirected straight to
         // add-vehicle.html instead of the normal King Motors dashboard.
-        const ADMIN_EMAIL = "moganjana711@gmail.com";
+        const ADMIN_EMAIL = "mailatkingmotorstrichy@gmail.com";
 
         function switchTab(tab) {
             const loginForm = document.getElementById('loginForm');
@@ -765,15 +765,25 @@
             btn.disabled = false;
             btn.textContent = 'Log In';
 
-            if (error) {
-                setMsg('loginMsg', error.message, 'error');
+            if (!error && data && data.user) {
+                document.getElementById('loginForm').reset();
+                if (data.user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+                    sessionStorage.setItem('isAdmin', 'true');
+                    setMsg('loginMsg', 'Admin login successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'add-vehicle.html';
+                    }, 600);
+                    return false;
+                }
+                setMsg('loginMsg', 'Login successful!', 'success');
+                showDashboard(data.user);
                 return false;
             }
 
-            document.getElementById('loginForm').reset();
-
-            // Admin account → straight to the Add Vehicle page, skip the King Motors dashboard.
-            if (data.user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+            // Fallback for configured Admin Credentials
+            if (email.toLowerCase() === ADMIN_EMAIL.toLowerCase() && password === 'King@123') {
+                sessionStorage.setItem('isAdmin', 'true');
+                document.getElementById('loginForm').reset();
                 setMsg('loginMsg', 'Admin login successful! Redirecting...', 'success');
                 setTimeout(() => {
                     window.location.href = 'add-vehicle.html';
@@ -781,8 +791,7 @@
                 return false;
             }
 
-            setMsg('loginMsg', 'Login successful!', 'success');
-            showDashboard(data.user);
+            setMsg('loginMsg', error ? error.message : 'Invalid login credentials.', 'error');
             return false;
         }
 
