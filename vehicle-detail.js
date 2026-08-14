@@ -130,6 +130,7 @@ async function renderVehicleDetail() {
     }
 
     currentVehicle = vehicle;
+    injectVehicleSchema(vehicle);
     const recommendations = await fetchRecommendedVehicles(vehicle.id, vehicle.category);
 
     // Build the master layout
@@ -492,6 +493,50 @@ function toggleDetailWishlist() {
         btn.classList.remove('active');
     }
     localStorage.setItem('kmWishlist', JSON.stringify(wishlist));
+}
+
+function injectVehicleSchema(vehicle) {
+    if (!vehicle) return;
+    document.title = `${vehicle.name} – Pre-Owned Vehicle in Trichy | King Motors`;
+
+    // Remove existing dynamic schema if present
+    const existing = document.getElementById('vehicle-schema');
+    if (existing) existing.remove();
+
+    const script = document.createElement('script');
+    script.id = 'vehicle-schema';
+    script.type = 'application/ld+json';
+    const schema = {
+        "@context": "https://schema.org/",
+        "@type": ["Product", "Vehicle"],
+        "name": vehicle.name,
+        "image": vehicle.images && vehicle.images.length ? vehicle.images.map(img => img.startsWith('http') ? img : `https://kingmotors.shop/${img}`) : ["https://kingmotors.shop/images/kmlogo.png"],
+        "description": `${vehicle.name} available for sale at King Motors Trichy. Fuel: ${vehicle.selectedFuel || 'Petrol'}, Mileage: ${vehicle.mileage || '—'}, Year: ${vehicle.selectedYear || '—'}.`,
+        "offers": {
+            "@type": "Offer",
+            "url": window.location.href,
+            "priceCurrency": "INR",
+            "price": vehicle.rawPrice || 0,
+            "priceValidUntil": "2027-12-31",
+            "itemCondition": "https://schema.org/UsedCondition",
+            "availability": "https://schema.org/InStock",
+            "seller": {
+                "@type": "AutoDealer",
+                "name": "King Motors",
+                "telephone": "+919095417471",
+                "address": {
+                    "@type": "PostalAddress",
+                    "streetAddress": "33, 17, Pattabiraman Salai, Anna Nagar, Tennur",
+                    "addressLocality": "Tiruchirappalli",
+                    "postalCode": "620017",
+                    "addressRegion": "Tamil Nadu",
+                    "addressCountry": "IN"
+                }
+            }
+        }
+    };
+    script.textContent = JSON.stringify(schema);
+    document.head.appendChild(script);
 }
 
 function syncWishlistButtonState() {
